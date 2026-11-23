@@ -573,11 +573,11 @@ async function loadExistingFiles() {
 
 // Add this helper function at the start of your script
 function isValidFileType(file: File) {
-  const validTypes = ["application/json", "application/pdf", "image/jpeg", "image/jpg", "image/gif", "image/bmp", "image/png"];
+  const validTypes = ["application/json", "application/pdf", "image/jpeg", "image/jpg", "image/jfif", "image/gif", "image/bmp", "image/png"];
   if (!validTypes.includes(file.type)) {
     return {
       valid: false,
-      message: `סוג קובץ לא נתמך - רק קבצי PDF ,JPG ,GIF ,BMP ,PNG מותרים. שם הקובץ: ${file.name}`,
+      message: `סוג קובץ לא נתמך - רק קבצי PDF ,JPG ,JFIF ,GIF ,BMP ,PNG מותרים. שם הקובץ: ${file.name}`,
     };
   }
 
@@ -2395,7 +2395,7 @@ export function addFileToList(fileInfo: any) {
     const retryInput = document.createElement("input");
     retryInput.type = "file";
     retryInput.id = "xfileInput";
-    retryInput.accept = ".json,.pdf,.jpg,.jpeg,.gif,.tiff,.bmp,.png";
+    retryInput.accept = ".json,.pdf,.jpg,.jpeg,.jfif,.gif,.tiff,.bmp,.png";
     retryInput.className = "retry-input";
     retryInput.multiple = true;
 
