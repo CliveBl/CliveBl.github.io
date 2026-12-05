@@ -137,7 +137,9 @@ async function initializeUserSession() {
   if (feedbackEmail) {
     // Pre-fill feedback email if user is logged in
     feedbackEmail.value = SignedIn && !isAnonymous() ? UserEmailValue : "";
-    clearTaxResults();
+    if (!isAnonymous()) {
+      clearTaxResults();
+    }
     await loadExistingFiles();
     await loadResults(false);
   }
