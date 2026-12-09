@@ -481,7 +481,6 @@ ul {
 }
 
 .status-message {
-  font-size: 0.8em;
   color: var(--message-text);
   margin-right: 20px;
   display: block;
