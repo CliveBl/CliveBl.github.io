@@ -522,7 +522,7 @@ async function loadExistingFiles() {
   try {
     debug("loadExistingFiles");
     await loadConfiguration();
-    debug("Configuration loaded in initialize", configurationData);
+    // debug("Configuration loaded in initialize", configurationData);
 
     let fileInfoList: FileInfo[] = [];
     if (isAnonymous()) {
