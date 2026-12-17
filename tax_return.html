@@ -33,7 +33,8 @@
     <script src="https://cdn.jsdelivr.net/npm/jwt-decode/build/jwt-decode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/spark-md5/3.0.2/spark-md5.min.js"></script>
     <!-- CSS Styles -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/v4-shims.min.css" />
     <link rel="stylesheet" href="css/index.css" />
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,6 +85,7 @@
               <label for="fileInput" title="העלאת מסמכים בודדים">העלאת מסמכים...</label>
               <input type="file" id="folderInput" accept=".json,.pdf,.jpg,.jpeg,.jfif,.gif,.tiff,.bmp,.png" webkitdirectory directory multiple />
               <label for="folderInput" title="העלאת תיקיה של מסמכים או תיקיות">העלאת תיקיה...</label>
+              <button type="button" id="drivePickerButton" hidden title="בחירת מסמכים מ-Google Drive">גוגל דרייב...</button>
               <select aria-label="Create Form" id="createFormSelect" class="form-select"></select>
               <button id="deleteAllButton" class="delete-all-button" disabled title="מוחק את כל הנתונים שהועלו - פעולה זו בלתי הפיכה">מחק הכל</button>
               <button id="saveAllButton" class="save-all-button" disabled title="שומר את כל הנתונים שהועלו - פעולה זו בלתי הפיכה">שמור הכל</button>

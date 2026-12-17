@@ -19,6 +19,7 @@ import {
 import { selectedCustomerDataEntryName, isAnonymous } from "./authService.js";
 
 import { API_BASE_URL } from "./env.js";
+import { createDriveLink } from "./drivePicker.js";
 import { debug, is106TypeForm, getElementTitle, isCurrencyField, isExceptionalIntegerField, isFieldValidForTaxYear, dummyName, dummyIdNumber, NO_YEAR } from "./constants.js";
 /* ********************************************************** Generic modal ******************************************************************** */
 
@@ -55,7 +56,7 @@ function formatTextArea(key: string, textarea: HTMLTextAreaElement, fieldValue: 
   }).observe(textarea);
 }
 
-const excludedHeaderFields = ["organizationName", "clientIdentificationNumber", "clientName", "documentType", "type", "fileId", "matchTag", "fieldTypes"];
+const excludedHeaderFields = ["organizationName", "clientIdentificationNumber", "clientName", "documentType", "type", "fileId", "matchTag", "fieldTypes", "googleDriveFileId", "googleDriveResourceKey"];
 const readOnlyFields = ["fileName", "reasonText"];
 const addFieldsText: string = "הצג כל השדות";
 const removeFieldsText: string = "הצג שדות שיש ערכים בלבד";
@@ -1088,6 +1089,13 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
         valueLabel.textContent = fieldValue.value || "";
         if (key === "fileName") {
           valueLabel.dir = "ltr";
+          const driveLink = createDriveLink(fileData);
+          if (driveLink) {
+            driveLink.textContent = valueLabel.textContent;
+            driveLink.title = "פתיחה ב-Google Drive";
+            driveLink.className = "";
+            valueLabel.replaceChildren(driveLink);
+          }
         }
         valueLabel.className = "read-only-field-value";
         valueLabel.setAttribute("data-field-name", makeFieldName(itemTitle, index, key));
@@ -1748,6 +1756,8 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
           ...formData,
           // Remove internal fields that shouldn't be exported
           fileId: undefined,
+          googleDriveFileId: undefined,
+          googleDriveResourceKey: undefined,
         };
 
         // Create the JSON blob

@@ -241,13 +241,13 @@
             <span class="param-name">metadata</span> <span class="param-type">(UploadFileDto)</span> <span class="param-required">*Required</span><br />
             JSON metadata containing:
             <div class="json-example">
-              { "customerDataEntryName": "string (0-100 chars)", "password": "string (0-100 chars)", "replacedFileId": "string (0-32 chars)", "imageHash": "string (0-32 chars)" }
+              { "customerDataEntryName": "string (0-100 chars)", "password": "string (0-100 chars)", "replacedFileId": "string (0-32 chars)", "imageHash": "string (0-32 chars)", "googleDriveFileId": "optional string (1-512 chars)", "googleDriveResourceKey": "optional string (1-512 chars)" }
             </div>
           </div>
         </div>
 
         <div class="response">
-          <strong>Response:</strong> A JSON string with all the data of all forms<br />
+          <strong>Response:</strong> A JSON string with all the data of all forms, including the optional Google Drive reference for uploaded Drive files<br />
           <a href="cgt_api_formjson.html" class="stnd-link">View examples of JSON structure</a>
         </div>
 
@@ -268,7 +268,7 @@
         </div>
 
         <div class="response">
-          <strong>Response:</strong> JSON string containing file information<br />
+          <strong>Response:</strong> JSON string containing file information, including any saved <code>googleDriveFileId</code> and <code>googleDriveResourceKey</code><br />
           <a href="cgt_api_formjson.html" class="stnd-link">View examples of JSON structure</a>
         </div>
       </div>

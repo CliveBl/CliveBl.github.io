@@ -10,6 +10,8 @@ import {
   UIVersion,
   ServerVersion,
   UserEmailValue,
+  UserRole,
+  getBasicInfo,
   selectedCustomerDataEntryName,
   on,
   WarningPopupMessage,
@@ -19,6 +21,7 @@ import { convertImageToBWAndResize } from "./imageUtils.js";
 import { cookieUtils } from "./cookieUtils.js";
 import { hasUnsavedChanges, saveAllChanges, displayFileInfoInExpandableArea, editableFileListHasEntries, editableGetDocTypes, editableRemoveFileList, editableOpenFileListEntry } from "./editor.js";
 import { API_BASE_URL, AUTH_BASE_URL } from "./env.js";
+import { createDriveLink, createDrivePickerSessionUpdater, DriveFile, setupDrivePicker } from "./drivePicker.js";
 
 const MAX_FILE_SIZE = 14 * 1024 * 1024; // 14MB in bytes
 const LOCAL_DB_VERSION = 1;
@@ -814,7 +817,7 @@ function updateFileList(fileInfoList: FileInfo[], isNewUpload = false) {
 }
 
 // Refactor uploadFilesListener to accept File[] or HTMLInputElement
-async function uploadFilesListener(inputOrFiles: HTMLInputElement | File[], replacedFileId: string | null = null) {
+async function uploadFilesListener(inputOrFiles: HTMLInputElement | File[], replacedFileId: string | null = null, driveFiles?: Map<File, DriveFile>) {
   clearMessages();
 
   let files: File[];
@@ -838,7 +841,7 @@ async function uploadFilesListener(inputOrFiles: HTMLInputElement | File[], repl
     return;
   }
 
-  return uploadFilesWithProgress(validFiles, replacedFileId);
+  return uploadFilesWithProgress(validFiles, replacedFileId, driveFiles);
 }
 
 // File upload handler
@@ -846,6 +849,23 @@ if (fileInput) {
   fileInput.addEventListener("change", async () => {
     await uploadFilesListener(fileInput, null);
   });
+}
+
+const drivePickerButton = document.getElementById("drivePickerButton") as HTMLButtonElement | null;
+if (drivePickerButton) {
+  const configurePicker = setupDrivePicker(drivePickerButton, MAX_FILE_SIZE, (files) => {
+    const driveFiles = new Map<File, DriveFile>(files.map((driveFile) => [driveFile.file, driveFile]));
+    return uploadFilesListener(files.map(({ file }) => file), null, driveFiles);
+  }, (message) => addMessage(message, "error"));
+  const updatePicker = createDrivePickerSessionUpdater(
+    drivePickerButton,
+    configurePicker,
+    () => ({ signedIn: SignedIn, role: UserRole, email: UserEmailValue }),
+    () => getBasicInfo(true),
+    (message) => addMessage(message, "error"),
+  );
+  on("signInChanged", () => { void updatePicker(); });
+  void updatePicker();
 }
 
 // Folder upload handler. Always use individual uploads
@@ -1144,7 +1164,7 @@ if (processButton) {
   });
 }
 
-async function uploadFilesWithProgress(validFiles: File[], replacedFileId: string | null = null) {
+async function uploadFilesWithProgress(validFiles: File[], replacedFileId: string | null = null, driveFiles?: Map<File, DriveFile>) {
   let success = false;
 
   // Show modal progress overlay with cancel button for file uploads
@@ -1160,7 +1180,7 @@ async function uploadFilesWithProgress(validFiles: File[], replacedFileId: strin
     }
 
     // Upload files one by one
-    success = await uploadFiles(validFiles, replacedFileId);
+    success = await uploadFiles(validFiles, replacedFileId, driveFiles);
   } catch (error) {
     console.error("UploadFile failed:", error);
     addMessage("שגיאה באימות: " + (error instanceof Error ? error.message : String(error)), "error");
@@ -1249,7 +1269,7 @@ async function calculateMD5(file: File): Promise<string> {
   return SparkMD5.ArrayBuffer.hash(buffer); // Always 32 hex chars
 }
 
-async function uploadFiles(validFiles: File[], replacedFileId: string | null = null) {
+async function uploadFiles(validFiles: File[], replacedFileId: string | null = null, driveFiles?: Map<File, DriveFile>) {
   let fileInfoList = null;
   let uploadedFileCount = 0;
   for (uploadedFileCount = 0; uploadedFileCount < validFiles.length && !isCancelled; uploadedFileCount++) {
@@ -1278,13 +1298,22 @@ async function uploadFiles(validFiles: File[], replacedFileId: string | null = n
 
       while (!uploadSuccess) {
         const formData = new FormData();
-        formData.append("file", newFile);
+        const driveFile = driveFiles?.get(file);
+        if (driveFile?.relativePath) {
+          formData.append("file", newFile, driveFile.relativePath);
+        } else {
+          formData.append("file", newFile);
+        }
 
         const metadata = {
           customerDataEntryName: selectedCustomerDataEntryName,
           password: password, // Include password if provided
           replacedFileId: replacedFileId,
           imageHash: hash,
+          ...(!isAnonymous() && driveFile ? {
+            googleDriveFileId: driveFile.googleDriveFileId,
+            ...(driveFile.googleDriveResourceKey ? { googleDriveResourceKey: driveFile.googleDriveResourceKey } : {}),
+          } : undefined),
         };
         formData.append(
           "metadata",
@@ -2258,6 +2287,13 @@ export function addFileToList(fileInfo: any) {
 
   // Add edit button to the button container.
   buttonContainer.appendChild(editButton);
+  const driveLink = createDriveLink(fileInfo);
+  if (driveLink) {
+    driveLink.title = "פתיחה ב-Google Drive";
+    driveLink.setAttribute("aria-label", driveLink.title);
+    driveLink.textContent = "📂";
+    buttonContainer.appendChild(driveLink);
+  }
 
   // Add button container to the top of accordion content
   accordionContent.appendChild(buttonContainer);
@@ -2265,7 +2301,7 @@ export function addFileToList(fileInfo: any) {
   fileInfoElement.appendChild(accordionContent);
 
   // Add all fileInfo fields that aren't already displayed
-  const excludedFields = ["fileName", "type", "fileId", "matchTag", "noteText"];
+  const excludedFields = ["fileName", "type", "fileId", "matchTag", "noteText", "googleDriveFileId", "googleDriveResourceKey"];
   Object.entries(fileInfo).forEach(([key, value]) => {
     //if (!excludedFields.includes(key) && value !== null) {
     if (!excludedFields.includes(key)) {

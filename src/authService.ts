@@ -6,7 +6,7 @@ import { cookieUtils } from "./cookieUtils.js";
 export let UserEmailValue = "";
 export let UserRole = "";
 export let SignedIn = false;
-export const UIVersion = "1.89";
+export const UIVersion = "1.90";
 export let ServerVersion = "";
 
 export const WarningPopupMessage =
@@ -115,6 +115,7 @@ export async function signInAnonymous(): Promise<void> {
 
     const result = await response.json();
     UserEmailValue = result.email;
+    UserRole = "";
 
     // Clear basic info cache since user state has changed
     clearBasicInfoCache();
@@ -236,6 +237,7 @@ export async function signOut() {
 }
 
 export function clearUserSession(): void {
+  clearBasicInfoCache();
   UserEmailValue = "";
   UserRole = "";
   updateSignInState(false);
@@ -246,8 +248,6 @@ export function clearUserSession(): void {
   // Clear customer list cache
   clearCustomerListCache();
 
-  // Clear basic info cache
-  clearBasicInfoCache();
 }
 
 // Customer management functions
@@ -715,7 +715,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       await handleGoogleCallback();
     } else {
       UserEmailValue = "";
-      const basicInfo = await getBasicInfo(false);
+      clearBasicInfoCache();
+      const basicInfo = await getBasicInfo(true);
       if (basicInfo) {
         ServerVersion = basicInfo.productVersion;
         UserEmailValue = basicInfo.userEmail;
@@ -764,6 +765,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 const BASIC_INFO_CACHE_KEY = "basicInfo";
 const BASIC_INFO_TIMESTAMP_KEY = "basicInfoTimestamp";
 const BASIC_INFO_CACHE_DURATION = 10 * 60 * 1000; // 10 minutes in milliseconds
+let basicInfoCacheGeneration = 0;
 
 export async function getBasicInfo(forceRefresh = false): Promise<any> {
   // Check cache first if not forcing refresh
@@ -780,6 +782,7 @@ export async function getBasicInfo(forceRefresh = false): Promise<any> {
     }
   }
 
+  const cacheGeneration = basicInfoCacheGeneration;
   try {
     debug("Fetching fresh basic info from server");
     const response = await fetch(`${API_BASE_URL}/getBasicInfo`, {
@@ -798,9 +801,12 @@ export async function getBasicInfo(forceRefresh = false): Promise<any> {
 
     const data = await response.json();
 
-    // Cache the data
-    sessionStorage.setItem(BASIC_INFO_CACHE_KEY, JSON.stringify(data));
-    sessionStorage.setItem(BASIC_INFO_TIMESTAMP_KEY, Date.now().toString());
+    // Keep browser API configuration out of the session cache.
+    if (cacheGeneration === basicInfoCacheGeneration) {
+      const { googlePicker, ...cacheableData } = data;
+      sessionStorage.setItem(BASIC_INFO_CACHE_KEY, JSON.stringify(cacheableData));
+      sessionStorage.setItem(BASIC_INFO_TIMESTAMP_KEY, Date.now().toString());
+    }
 
     //debug("Successfully cached basic info");
     return data;
@@ -820,6 +826,7 @@ export async function getBasicInfo(forceRefresh = false): Promise<any> {
 
 // Clear basic info cache (call this on logout or when data might be stale)
 export function clearBasicInfoCache(): void {
+  basicInfoCacheGeneration++;
   sessionStorage.removeItem(BASIC_INFO_CACHE_KEY);
   sessionStorage.removeItem(BASIC_INFO_TIMESTAMP_KEY);
   debug("Cleared basic info cache");

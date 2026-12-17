@@ -323,7 +323,8 @@ ul {
   display: none;
 }
 
-.custom-file-input label {
+.custom-file-input label,
+.custom-file-input #drivePickerButton {
   background-color: var(--button-color);
   color: var(--button-text);
   padding: 5px 5px;
@@ -336,8 +337,19 @@ ul {
   min-width: fit-content;
 }
 
-.custom-file-input label:hover {
+.custom-file-input label:hover,
+.custom-file-input #drivePickerButton:hover:not(:disabled) {
   background-color: var(--button-color-hover);
+}
+
+.custom-file-input #drivePickerButton[hidden] {
+  display: none;
+}
+
+.drive-file-link {
+  color: var(--button-color);
+  margin: 0 6px;
+  white-space: nowrap;
 }
 
 /* Style for the second button */
@@ -1425,7 +1437,7 @@ button:disabled {
 
 .accordion-button-container {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   padding: 10px 0;
   border-bottom: 1px solid var(--border-color);
@@ -1825,22 +1837,40 @@ input#feedbackEmail {
   background-color: white;
 }
 
-.edit-button {
+.edit-button,
+.accordion-button-container .drive-file-link {
   background: transparent;
   border: none;
   padding: 4px;
   border-radius: 3px;
   font-size: 14px;
-  display: none;
   align-items: center;
   justify-content: center;
   width: 24px;
   height: 24px;
   margin-right: 5px;
+  text-decoration: none;
 }
 
-.edit-button:hover {
+.edit-button {
+  display: none;
+}
+
+.accordion-button-container .drive-file-link {
+  display: inline-flex;
+}
+
+.edit-button:hover,
+.accordion-button-container .drive-file-link:hover {
   background-color: var(--button-color-hover);
+}
+
+/* Keep Google's picker visible when the page is scrolled. */
+.picker-dialog {
+  position: fixed !important;
+  top: 50vh !important;
+  left: 50vw !important;
+  transform: translate(-50%, -50%) !important;
 }
 
 .modal {
