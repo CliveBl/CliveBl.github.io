@@ -1,0 +1,293 @@
+---
+---
+
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="השוואת תכונות בין סוגי המשתמשים במערכת דו״ח שנתי" />
+    <link rel="canonical" href="https://www.taxesil.top/feature_comparison.html" />
+    <link rel="icon" type="image/x-icon" href="tax-day2.ico" />
+    <title>השוואת תכונות - דו״ח שנתי</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/v4-shims.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="css/index.css" />
+    <style>
+      body {
+        display: flex;
+      }
+      .info-container p {
+        font-size: 17px;
+      }
+      .table-wrapper {
+        overflow-x: auto;
+        margin: 20px 0;
+      }
+      .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--selected-bg);
+        font-size: 16px;
+      }
+      .comparison-table th,
+      .comparison-table td {
+        border: 1px solid var(--border-color);
+        padding: 10px 12px;
+        text-align: center;
+        vertical-align: middle;
+      }
+      .comparison-table thead th {
+        background-color: var(--item-bg);
+        color: var(--text-color);
+        position: sticky;
+        top: 0;
+      }
+      .comparison-table td.feature,
+      .comparison-table th.feature {
+        text-align: right;
+        min-width: 280px;
+      }
+      .comparison-table tr.section-row th {
+        background-color: var(--warning-bg);
+        text-align: right;
+      }
+      .comparison-table tbody tr:hover td {
+        background-color: var(--item-bg-hover);
+      }
+      .comparison-table .yes {
+        color: var(--success-text);
+        font-size: 20px;
+        font-weight: bold;
+      }
+      .comparison-table .no {
+        color: var(--gray);
+      }
+      .comparison-table td.note {
+        font-size: 15px;
+      }
+      .tier-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin: 20px 0;
+      }
+      .tier-card {
+        flex: 1 1 220px;
+        background-color: var(--selected-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 12px 16px;
+      }
+      .tier-card h4 {
+        margin-top: 0;
+      }
+      .tier-card p {
+        font-size: 16px;
+        margin: 6px 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    {% include auth-header.html %}
+    <div class="main-container">
+      <h1>השוואת תכונות</h1>
+      <div class="controls"></div>
+
+      <div class="info-container">
+        <h2>סוגי משתמשים</h2>
+        <p>כל סוג משתמש כולל את כל היכולות של הסוג שלפניו.</p>
+
+        <div class="tier-cards">
+          <div class="tier-card">
+            <h4>👤 משתמש אנונימי</h4>
+            <p>כל הנתונים נשמרים וזמינים רק בדפדפן שבו הועלו.</p>
+          </div>
+          <div class="tier-card">
+            <h4>✅ משתמש רשום</h4>
+            <p>כל התכונות של משתמש אנונימי.</p>
+            <p>הנתונים נשמרים בענן וזמינים מכל דפדפן או אפליקציה לנייד.</p>
+          </div>
+          <div class="tier-card">
+            <h4>⭐ משתמש Pro</h4>
+            <p>כל התכונות של משתמש רשום.</p>
+            <p>הנתונים נשמרים בענן וזמינים מכל דפדפן או אפליקציה לנייד.</p>
+          </div>
+          <div class="tier-card">
+            <h4>🔌 משתמש API</h4>
+            <p>כל התכונות של משתמש Pro, ובנוסף היכולת לגשת ל-API מתוך האפליקציה של המשתמש עצמו.</p>
+          </div>
+        </div>
+
+        <h2>טבלת השוואה</h2>
+        <div class="table-wrapper">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th class="feature" scope="col">תכונה</th>
+                <th scope="col">אנונימי</th>
+                <th scope="col">רשום</th>
+                <th scope="col">Pro</th>
+                <th scope="col">API</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="section-row"><th colspan="5" scope="colgroup">אחסון וגישה</th></tr>
+              <tr>
+                <td class="feature">הנתונים נשמרים בדפדפן שהעלה אותם בלבד</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="no">—</span></td>
+                <td><span class="no">—</span></td>
+                <td><span class="no">—</span></td>
+              </tr>
+              <tr>
+                <td class="feature">הנתונים נשמרים בענן וזמינים מכל דפדפן או אפליקציה לנייד</td>
+                <td><span class="no">—</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+
+              <tr class="section-row"><th colspan="5" scope="colgroup">העלאה ועריכה של מסמכים</th></tr>
+              <tr>
+                <td class="feature">העלאה מיידית ופענוח של מספר סוגי מסמכים עם מידע הדרוש לדו״ח השנתי</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">יצירה ועריכה ידנית של כל סוגי נתוני המסמכים, כולל מסמכים שהועלו</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">חיבור קבוע לקבצים ב-Google Drive המקומי של המשתמש והעלאה מהם</td>
+                <td><span class="no">—</span></td>
+                <td><span class="no">—</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">צפייה מיידית בקבצים שהועלו מ-Google Drive של המשתמש</td>
+                <td><span class="no">—</span></td>
+                <td><span class="no">—</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+
+              <tr class="section-row"><th colspan="5" scope="colgroup">ניהול לקוחות</th></tr>
+              <tr>
+                <td class="feature">יצירה וניהול של מספר לקוחות</td>
+                <td><span class="no">—</span></td>
+                <td><span class="no">—</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">שכפול נתוני לקוח לבדיקת תרחישים שונים</td>
+                <td><span class="no">—</span></td>
+                <td><span class="no">—</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+
+              <tr class="section-row"><th colspan="5" scope="colgroup">עיבוד וניתוח</th></tr>
+              <tr>
+                <td class="feature">טיפול במספר שנות מס והעברת מידע ביניהן כאשר ניתן להפחית מס</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">עיבוד כל הנתונים שהועלו לגיליון אלקטרוני מרובה לשוניות, הכולל ניתוח מלא והערכים להזנה בכל שדה בדו״ח השנתי</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">בדיקת מידע חסר וחוסר עקביות</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">הצגת אזהרות שונות הנגזרות מהנתונים</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">קיזוז הפסדים מבנק או ברוקר אחד ברווחים מאחר, להפחתת המס</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">קיזוז הפסדים מועברים משנה קודמת ברווחי השנה הבאה, להפחתת המס</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">הרצת סימולציה המציגה את סכום המס הצפוי לתשלום או להחזר</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+
+              <tr class="section-row"><th colspan="5" scope="colgroup">פלט</th></tr>
+              <tr>
+                <td class="feature">יצירת כל נספחי הדו״ח הנדרשים בפורמט PDF</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feature">יצירת קובץ שניתן להעלות ישירות לאתר ההגשה הרשמי של רשות המס, ללא הזנת נתונים ידנית</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+
+              <tr class="section-row"><th colspan="5" scope="colgroup">אינטגרציה</th></tr>
+              <tr>
+                <td class="feature">גישה ל-API מתוך האפליקציה של המשתמש עצמו</td>
+                <td><span class="no">—</span></td>
+                <td><span class="no">—</span></td>
+                <td><span class="no">—</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px">
+        <a href="index.html" class="stnd-link">לדף הבית</a>
+        <a href="help.html" class="stnd-link" style="margin-right: 10px">עזרה</a>
+        <a href="faq.html" class="stnd-link" style="margin-right: 10px">שאלות נפוצות</a>
+        <a href="blogs.html" class="stnd-link" style="margin-right: 10px">בלוג</a>
+        <a href="accessibility_declaration.html" class="stnd-link" style="margin-right: 10px">הצהרת נגישות</a>
+      </div>
+    </div>
+  </body>
+  <script>
+    nl_pos = "br";
+    nl_compact = "1";
+  </script>
+  <script src="nagishli/nagishli.js?v=2.3" charset="utf-8" defer></script>
+</html>
