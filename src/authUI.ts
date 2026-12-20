@@ -71,6 +71,7 @@ const apiKeyDisplay = document.getElementById("apiKeyDisplay") as HTMLInputEleme
 const copyApiKeyButton = document.getElementById("copyApiKeyButton") as HTMLButtonElement;
 const closeApiKeyDisplay = document.getElementById("closeApiKeyDisplay") as HTMLButtonElement;
 const userRoleLink = document.getElementById("userRole") as HTMLAnchorElement;
+const customerButtonTitle = customerButton?.title;
 
 // Initialize customer data
 initializeCustomerData();
@@ -134,8 +135,7 @@ function setupEventListeners(): void {
   });
 
   on("selectedCustomerChanged", () => {
-    // Update the customer button text
-    customerButton.textContent = translateCustomerDataEntryName(selectedCustomerDataEntryName);
+    updateCustomerButtonLabel();
   });
 
   // Google login button
@@ -152,6 +152,10 @@ function setupEventListeners(): void {
   // Customer button
   if (customerButton && customerOverlay) {
     customerButton.addEventListener("click", () => {
+      if (UserRole === "ROLE_USER") {
+        window.open("feature_comparison.html", "_blank", "noopener");
+        return;
+      }
       customerOverlay.classList.add("active");
       loadCustomerList().then((customerList) => {
         populateCustomerSelect(customerList);
@@ -443,9 +447,7 @@ async function handleUpdateCustomer(): Promise<void> {
       await updateCustomerName(selectedCustomerDataEntryName, customerNameInput.value.trim());
     }
     // Update customer button text
-    if (customerButton) {
-      customerButton.textContent = translateCustomerDataEntryName(selectedCustomerDataEntryName);
-    }
+    updateCustomerButtonLabel();
     // Reload files and results with the new customer
     // This would need to be handled by the main application
   } catch (error) {
@@ -574,6 +576,18 @@ async function handleCopyApiKey(): Promise<void> {
 }
 
 // UI update functions
+function updateCustomerButtonLabel(): void {
+  if (!customerButton) return;
+
+  if (UserRole === "ROLE_USER") {
+    customerButton.textContent = "שדרג";
+    customerButton.title = "השוואת תכונות ושדרוג חשבון";
+  } else {
+    customerButton.textContent = translateCustomerDataEntryName(selectedCustomerDataEntryName);
+    customerButton.title = customerButtonTitle ?? "";
+  }
+}
+
 export function updateSignInUI(): void {
   // Check if user is signed in by checking if userEmailValue is not empty and not anonymous
   const isUserSignedIn = UserEmailValue && !isAnonymous();
@@ -584,14 +598,9 @@ export function updateSignInUI(): void {
     userEmail.title = UserEmailValue;
     signOutButton.disabled = false;
 
-    // Show/hide customer button based on user role
-    if (UserRole === "ROLE_USER") {
-      // Hide customer button for ROLE_USER
-      customerButton.style.display = "none";
-    } else {
-      // Show customer button for other roles
+    if (customerButton) {
       customerButton.style.display = "inline-block";
-      customerButton.textContent = translateCustomerDataEntryName(selectedCustomerDataEntryName);
+      updateCustomerButtonLabel();
     }
 
     // Enable/disable API section based on user role
