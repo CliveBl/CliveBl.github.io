@@ -70,7 +70,7 @@ const apiKeyDisplayModal = document.getElementById("apiKeyDisplayModal") as HTML
 const apiKeyDisplay = document.getElementById("apiKeyDisplay") as HTMLInputElement;
 const copyApiKeyButton = document.getElementById("copyApiKeyButton") as HTMLButtonElement;
 const closeApiKeyDisplay = document.getElementById("closeApiKeyDisplay") as HTMLButtonElement;
-const userRoleSpan = document.getElementById("userRole") as HTMLSpanElement;
+const userRoleLink = document.getElementById("userRole") as HTMLAnchorElement;
 
 // Initialize customer data
 initializeCustomerData();
@@ -199,17 +199,17 @@ function setupEventListeners(): void {
         accountOverlay.classList.add("active");
         deleteConfirmationInput.value = "";
         deleteAccountButton.disabled = true;
-        userRoleSpan.textContent = "פרופיל: ";
+        userRoleLink.textContent = "פרופיל: ";
         if (UserRole === "ROLE_ADMIN") {
-          userRoleSpan.textContent += "מנהל";
+          userRoleLink.textContent += "מנהל";
         } else if (UserRole === "ROLE_USER") {
-          userRoleSpan.textContent += "סטנדרטי";
+          userRoleLink.textContent += "סטנדרטי";
         } else if (UserRole === "ROLE_API") {
-          userRoleSpan.textContent += "מפתח API";
+          userRoleLink.textContent += "מפתח API";
         } else if (UserRole === "ROLE_PRO") {
-          userRoleSpan.textContent += "מקצועי";
+          userRoleLink.textContent += "מקצועי";
         } else {
-          userRoleSpan.textContent += "לא ידוע";
+          userRoleLink.textContent += "לא ידוע";
         }
       }
     });

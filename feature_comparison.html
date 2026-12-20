@@ -3,166 +3,212 @@
 
 <!doctype html>
 <html lang="he" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="השוואת תכונות בין סוגי המשתמשים במערכת דו״ח שנתי" />
-    <link rel="canonical" href="https://www.taxesil.top/feature_comparison.html" />
-    <link rel="icon" type="image/x-icon" href="tax-day2.ico" />
-    <title>השוואת תכונות - דו״ח שנתי</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/v4-shims.min.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="css/index.css" />
-    <style>
-      body {
-        display: flex;
-      }
-      .info-container p,
-      .info-container li {
-        font-size: 17px;
-      }
-      .tier-cards {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin: 20px 0;
-        align-items: stretch;
-      }
-      .tier-card {
-        flex: 1 1 240px;
-        background-color: var(--selected-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        padding: 12px 16px;
-      }
-      .tier-card h3 {
-        margin-top: 0;
-      }
-      .tier-card .includes {
-        font-weight: bold;
-        color: var(--tax-blue);
-      }
-      .tier-card ul {
-        padding-inline-start: 20px;
-      }
-      .tier-card li {
-        margin-bottom: 8px;
-      }
-    </style>
-  </head>
 
-  <body>
-    {% include auth-header.html %}
-    <div class="main-container">
-      <h1>השוואת גרסות</h1>
-      <div class="controls"></div>
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="description" content="השוואת תכונות בין סוגי המשתמשים במערכת דו״ח שנתי" />
+	<link rel="canonical" href="https://www.taxesil.top/feature_comparison.html" />
+	<link rel="icon" type="image/x-icon" href="tax-day2.ico" />
+	<title>השוואת תכונות - דו״ח שנתי</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/v4-shims.min.css" />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link rel="stylesheet" href="css/index.css" />
+	<style>
+		body {
+			display: flex;
+		}
 
-      <div class="info-container">
- 
-        <div class="tier-cards">
-          <div class="tier-card">
-            <h3>👤 משתמש אנונימי</h3>
-            <p class="includes">ללא הרשמה</p><br>
-            <ul>
-				<li>כל הנתונים נשמרים וזמינים רק בדפדפן שבו הועלו את המסמכים.</li>
-              <li>העלאה מיידית ופענוח של מספר סוגי מסמכים עם מידע הדרוש לדו״ח השנתי</li>
-              <li>יצירה ועריכה ידנית של כל סוגי נתוני המסמכים, כולל מסמכים שהועלו</li>
-              <li>טיפול במספר שנות מס והעברת מידע ביניהן כאשר ניתן להפחית מס</li>
-              <li>עיבוד כל הנתונים שהועלו לגיליון אלקטרוני מרובה לשוניות, הכולל ניתוח מלא והערכים להזנה בכל שדה בדו״ח השנתי</li>
-              <li>בדיקת מידע חסר וחוסר עקביות</li>
-              <li>הצגת אזהרות שונות הנגזרות מהנתונים</li>
-              <li>קיזוז הפסדים מבנק או ברוקר אחד ברווחים מאחר, להפחתת המס</li>
-              <li>קיזוז הפסדים מועברים משנה קודמת ברווחי השנה הבאה, להפחתת המס</li>
-              <li>הרצת סימולציה המציגה את סכום המס הצפוי לתשלום או להחזר</li>
-              <li>יצירת כל נספחי הדו״ח הנדרשים בפורמט PDF</li>
-              <li>יצירת קובץ שניתן להעלות ישירות לאתר ההגשה הרשמי של רשות המס, ללא הזנת נתונים ידנית</li>
-            </ul>
-            <ul>
-              <li>
-                פורמטי הקבצים הנתמכים להעלאה:
-                <ul>
-                  <li>PDF</li>
-                  <li>תמונות: JPG / JPEG / JFIF, PNG, GIF, BMP</li>
-                  <li>JSON</li>
-                </ul>
-              </li>
-              <li>
-                סוגי המסמכים הנתמכים להעלאה:
-                <ul>
-                  <li>תעודת זהות</li>
-                  <li>טופס 106</li>
-                  <li>אישורי רווח הון - טופס 867</li>
-                  <li>אישור תושב</li>
-                  <li>אישורי תרומות</li>
-                  <li>ביטוח לאומי</li>
-                  <li>לימודים אקדמאים</li>
-                  <li>תעודת שחרור משירות צבאי או לאומי</li>
-                  <li>מסמכי נכות רפואית</li>
-                  <li>טופס 116א - קרוב עם מגבלות</li>
-                  <li>אישור מס עבור קרן פנסיה חדשה</li>
-                  <li>הכנסה פטורה ממס משכר דירה למגורים</li>
-                  <li>הכנסה משכר דירה חייבת ב-10% מס</li>
-                  <li>תשלום ביטוח חיים</li>
-                  <li>מכירת נכס הון</li>
-                  <li>קבלה להכנת דו״ח מס</li>
-                  <li>אישור מס על פריסת מענק/פיצויים</li>
-                  <li>הפסדי הון להעברה לשנה הבאה</li>
-                </ul>
-              </li>
-              <li>
-                נספחי הטפסים שנוצרים:
-                <ul>
-                  <li>טופס 1322</li>
-                  <li>טופס 1344</li>
-                  <li>טופס 1325</li>
-                  <li>טופס 1321</li>
-                </ul>
-              </li>
-            </ul>
-          </div>
+		.main-container {
+			width: 100%;
+			max-width: 1100px;
+		}
 
-          <div class="tier-card">
-            <h3>✅ משתמש רשום</h3>
-            <p class="includes">כל התכונות של משתמש אנונימי, ובנוסף:</p>
-            <ul>
-              <li>הנתונים נשמרים בענן וזמינים מכל דפדפן או אפליקציה לנייד</li>
-            </ul>
-          </div>
+		.info-container {
+			overflow-x: auto;
+		}
 
-          <div class="tier-card">
-            <h3>⭐ משתמש Pro</h3>
-            <p class="includes">כל התכונות של משתמש רשום, ובנוסף:</p>
-            <ul>
-              <li>יצירה וניהול של מספר לקוחות</li>
-              <li>שכפול נתוני לקוח לבדיקת תרחישים שונים</li>
-              <li>חיבור קבוע לקבצים ב-Google Drive המקומי של המשתמש והעלאה מהם</li>
-              <li>צפייה מיידית בקבצים שהועלו מ-Google Drive של המשתמש</li>
-            </ul>
-          </div>
+		.info-container p,
+		.info-container li {
+			font-size: 17px;
+		}
 
-          <div class="tier-card">
-            <h3>🔌 משתמש API</h3>
-            <p class="includes">כל התכונות של משתמש Pro, ובנוסף:</p>
-            <ul>
-              <li>גישה ל-API מתוך האפליקציה של המשתמש עצמו</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px">
-        <a href="index.html" class="stnd-link">לדף הבית</a>
-        <a href="help.html" class="stnd-link" style="margin-right: 10px">עזרה</a>
-        <a href="faq.html" class="stnd-link" style="margin-right: 10px">שאלות נפוצות</a>
-        <a href="blogs.html" class="stnd-link" style="margin-right: 10px">בלוג</a>
-        <a href="accessibility_declaration.html" class="stnd-link" style="margin-right: 10px">הצהרת נגישות</a>
-      </div>
-    </div>
-  </body>
-  <script>
-    nl_pos = "br";
-    nl_compact = "1";
-  </script>
-  <script src="nagishli/nagishli.js?v=2.3" charset="utf-8" defer></script>
+		.tier-cards {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(235px, 1fr));
+			align-items: stretch;
+			gap: 15px;
+			margin: 20px 0;
+		}
+
+		.tier-column {
+			display: grid;
+			grid-template-rows: auto 1fr;
+			gap: 15px;
+		}
+
+		.tier-card {
+			background-color: var(--selected-bg);
+			border: 1px solid var(--border-color);
+			border-radius: 8px;
+			padding: 12px 16px;
+		}
+
+		.tier-column h3 {
+			margin: 0;
+			padding: 8px 10px;
+			background-color: var(--item-bg);
+			border: 1px solid var(--border-color);
+			border-radius: 6px;
+			text-align: center;
+		}
+
+		.tier-column h3,
+		.tier-card {
+			min-width: 0;
+		}
+
+		.tier-card .includes {
+			font-weight: bold;
+			color: var(--tax-blue);
+		}
+
+		.tier-card ul {
+			padding-inline-start: 20px;
+		}
+
+		.tier-card li {
+			margin-bottom: 8px;
+		}
+	</style>
+</head>
+
+<body>
+	{% include auth-header.html %}
+	<div class="main-container">
+		<h1>השוואת גרסות</h1>
+		<div class="controls"></div>
+
+		<div class="info-container">
+
+			<div class="tier-cards">
+				<div class="tier-column">
+					<h3>👤 משתמש מזדמן</h3>
+					<div class="tier-card">
+						<p class="includes">ללא הרשמה</p><br>
+						<ul>
+							<li>כל הנתונים נשמרים וזמינים רק בדפדפן שבו הועלו את המסמכים.</li>
+							<li>הנתונים נשמרים רק ל30 יום</li>
+							<li>העלאה מיידית ופענוח של מספר סוגי מסמכים עם מידע הדרוש לדו״ח השנתי</li>
+							<li>יצירה ועריכה ידנית של כל סוגי נתוני המסמכים, כולל מסמכים שהועלו</li>
+							<li>טיפול במספר שנות מס והעברת מידע ביניהן כאשר ניתן להפחית מס</li>
+							<li>עיבוד כל הנתונים שהועלו לגיליון אלקטרוני מרובה לשוניות, הכולל ניתוח מלא והערכים להזנה בכל
+								שדה בדו״ח השנתי</li>
+							<li>בדיקת מידע חסר וחוסר עקביות</li>
+							<li>הצגת אזהרות שונות הנגזרות מהנתונים</li>
+							<li>קיזוז הפסדים מבנק או ברוקר אחד ברווחים מאחר, להפחתת המס</li>
+							<li>קיזוז הפסדים מועברים משנה קודמת ברווחי השנה הבאה, להפחתת המס</li>
+							<li>הרצת סימולציה המציגה את סכום המס הצפוי לתשלום או להחזר</li>
+							<li>יצירת כל נספחי הדו״ח הנדרשים בפורמט PDF</li>
+							<li>יצירת קובץ שניתן להעלות ישירות לאתר ההגשה הרשמי של רשות המס, ללא הזנת נתונים ידנית</li>
+							<li>שמירה וטעינה נתונים בקובץ JSON</li>
+						</ul>
+						<ul>
+							<li>
+								פורמטי הקבצים הנתמכים להעלאה:
+								<ul>
+									<li>PDF</li>
+									<li>תמונות: JPG / JPEG / JFIF, PNG, GIF, BMP</li>
+									<li>JSON</li>
+								</ul>
+							</li>
+							<li>
+								סוגי המסמכים הנתמכים להעלאה:
+								<ul>
+									<li>תעודת זהות</li>
+									<li>טופס 106</li>
+									<li>אישורי רווח הון - טופס 867</li>
+									<li>אישור תושב</li>
+									<li>אישורי תרומות</li>
+									<li>ביטוח לאומי</li>
+									<li>לימודים אקדמאים</li>
+									<li>תעודת שחרור משירות צבאי או לאומי</li>
+									<li>מסמכי נכות רפואית</li>
+									<li>טופס 116א - קרוב עם מגבלות</li>
+									<li>אישור מס עבור קרן פנסיה חדשה</li>
+									<li>הכנסה פטורה ממס משכר דירה למגורים</li>
+									<li>הכנסה משכר דירה חייבת ב-10% מס</li>
+									<li>תשלום ביטוח חיים</li>
+									<li>מכירת נכס הון</li>
+									<li>קבלה להכנת דו״ח מס</li>
+									<li>אישור מס על פריסת מענק/פיצויים</li>
+									<li>הפסדי הון להעברה לשנה הבאה</li>
+								</ul>
+							</li>
+							<li>
+								נספחי הטפסים שנוצרים:
+								<ul>
+									<li>טופס 1322</li>
+									<li>טופס 1344</li>
+									<li>טופס 1325</li>
+									<li>טופס 1321</li>
+								</ul>
+							</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="tier-column">
+					<h3>✅ משתמש רשום</h3>
+					<div class="tier-card">
+						<p class="includes">כל התכונות של משתמש אנונימי, ובנוסף:</p>
+						<ul>
+							<li>הנתונים נשמרים בענן וזמינים מכל דפדפן או אפליקציה לנייד</li>
+							<li>הנתונים נשמרים עד שהמשתמש מוחק אותם</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="tier-column">
+					<h3>⭐ משתמש Pro</h3>
+					<div class="tier-card">
+						<p class="includes">כל התכונות של משתמש רשום, ובנוסף:</p>
+						<ul>
+							<li>יצירה וניהול של מספר לא מוגבל של לקוחות</li>
+							<li>שכפול נתוני לקוח לבדיקת תרחישים שונים</li>
+							<li>חיבור לקבצים ב-Google Drive של המשתמש והעלאה מהם</li>
+							<li>צפייה מיידית בקבצים שהועלו מ-Google Drive של המשתמש</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="tier-column">
+					<h3>🔌 משתמש API</h3>
+					<div class="tier-card">
+						<p class="includes">כל התכונות של משתמש Pro, ובנוסף:</p>
+						<ul>
+							<li>גישה ל-API מתוך האפליקציה של המשתמש עצמו</li>
+							<li><a href="cgt_api.html" class="stnd-link" target="_blank" rel="noopener">תיעוד API</a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px">
+			<a href="index.html" class="stnd-link">לדף הבית</a>
+			<a href="help.html" class="stnd-link" style="margin-right: 10px">עזרה</a>
+			<a href="faq.html" class="stnd-link" style="margin-right: 10px">שאלות נפוצות</a>
+			<a href="blogs.html" class="stnd-link" style="margin-right: 10px">בלוג</a>
+			<a href="accessibility_declaration.html" class="stnd-link" style="margin-right: 10px">הצהרת נגישות</a>
+		</div>
+	</div>
+</body>
+<script>
+	nl_pos = "br";
+	nl_compact = "1";
+</script>
+<script src="nagishli/nagishli.js?v=2.3" charset="utf-8" defer></script>
+
 </html>
