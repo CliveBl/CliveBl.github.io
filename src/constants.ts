@@ -108,6 +108,8 @@ export const errorCodeToFaqId: Record<string, string> = {
 export const errorCodeToHelpId: Record<string, string> = {
   "^No106": "form106",
   "^NoSalary": "form106",
+  "^PossibleJobDepartureForm161": "form106",
+  "^UnemploymentForm161": "form106",
   "^DonationReceiptUnknownId": "donations",
   "^SettlementDiscount_327_287": "residency",
   "^SettlementStart": "residency",
