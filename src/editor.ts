@@ -1377,6 +1377,11 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
     }
 
     const formDetails = configurationData.formTypes.find((form) => form.formType === fileData.type) as { fieldTypes?: string[] };
+	if (!formDetails) {
+		debug("Form details not found for form " + fileData);
+		addMessage("Form type is not supported by the server - " + fileData.type);
+		return;
+	}
 
     if (formDetails.fieldTypes ? formDetails.fieldTypes.length > 0 : false) {
       const itemTemplate = is106TypeForm(fileData) ? Generic106Item : Generic867Item;
