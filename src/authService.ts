@@ -6,7 +6,7 @@ import { cookieUtils } from "./cookieUtils.js";
 export let UserEmailValue = "";
 export let UserRole = "";
 export let SignedIn = false;
-export const UIVersion = "1.93";
+export const UIVersion = "1.94";
 export let ServerVersion = "";
 
 export const WarningPopupMessage =

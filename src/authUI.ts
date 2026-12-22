@@ -74,7 +74,8 @@ const copyApiKeyButton = document.getElementById("copyApiKeyButton") as HTMLButt
 const closeApiKeyDisplay = document.getElementById("closeApiKeyDisplay") as HTMLButtonElement;
 const userRoleLink = document.getElementById("userRole") as HTMLAnchorElement;
 const customerButtonTitle = customerButton?.title;
-const customerCommands = new Set(["processAll", "processAllNoStop"]);
+const customerCommandPrefix = "cmd:";
+const customerCommands = new Set(["cmd:processAll", "cmd:processAllNoStop"]);
 let processingAllCustomers = false;
 
 // Initialize customer data
@@ -427,7 +428,7 @@ function handleCustomerNameInput(): void {
   const inputValue = customerNameInput.value.trim();
   const isEmpty = inputValue === "";
   const isSameAsCurrent = inputValue === selectedCustomerDataEntryName;
-  if (isCustomerCommand()) {
+  if (hasCustomerCommandPrefix()) {
     updateCustomerButton.disabled = false;
     return;
   }
@@ -443,15 +444,26 @@ function handleCustomerNameInput(): void {
   updateCustomerButton.disabled = isEmpty || isSameAsCurrent || isDuplicate;
 }
 
+function canEnterCustomerCommand(): boolean {
+  return customerSelect.value === "new" || customerSelect.value === "duplicate";
+}
+
+function hasCustomerCommandPrefix(): boolean {
+  return canEnterCustomerCommand() && customerNameInput.value.trimStart().toLowerCase().startsWith(customerCommandPrefix);
+}
+
 function isCustomerCommand(): boolean {
-  return (customerSelect.value === "new" || customerSelect.value === "duplicate") &&
-    customerCommands.has(customerNameInput.value);
+  return canEnterCustomerCommand() && customerCommands.has(customerNameInput.value);
 }
 
 async function handleUpdateCustomer(): Promise<void> {
   if (processingAllCustomers) return;
   if (isCustomerCommand()) {
     await handleCustomerCommand(customerNameInput.value);
+    return;
+  }
+  if (hasCustomerCommandPrefix()) {
+    showErrorModal("פקודה לא מוכרת. הפקודות הזמינות: cmd:processAll, cmd:processAllNoStop");
     return;
   }
   try {
@@ -523,7 +535,7 @@ async function handleCustomerCommand(command: string): Promise<void> {
       },
       notifyCustomerDocumentsProcessed,
       async (failure, hasMore) => {
-        if (command === "processAllNoStop") return true;
+        if (command === "cmd:processAllNoStop") return true;
         errorPromptShown = true;
         if (overlay) overlay.classList.remove("active");
         const next = hasMore ? " האם להמשיך ללקוח הבא?" : " לא נותרו לקוחות נוספים.";
