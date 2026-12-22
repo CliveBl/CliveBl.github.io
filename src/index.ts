@@ -175,7 +175,13 @@ function setupEventListeners() {
 
   on("selectedCustomerChanged", () => {
     if (SignedIn) {
-      initializeUserSession();
+      return initializeUserSession();
+    }
+  });
+  on("customerDocumentsProcessed", () => {
+    if (SignedIn && !isAnonymous()) {
+      clearTaxResults();
+      return loadResults(false);
     }
   });
   on("signOut", () => {

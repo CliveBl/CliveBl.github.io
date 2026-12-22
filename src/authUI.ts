@@ -30,6 +30,8 @@ import {
   createAPIKey,
   revokeAPIKey,
   isAnonymous,
+  notifyCustomerDocumentsProcessed,
+  processAllCustomers,
 } from "./authService.js";
 
 import { ANONYMOUS_EMAIL, debug } from "./constants.js";
@@ -72,6 +74,8 @@ const copyApiKeyButton = document.getElementById("copyApiKeyButton") as HTMLButt
 const closeApiKeyDisplay = document.getElementById("closeApiKeyDisplay") as HTMLButtonElement;
 const userRoleLink = document.getElementById("userRole") as HTMLAnchorElement;
 const customerButtonTitle = customerButton?.title;
+const customerCommands = new Set(["processAll", "processAllNoStop"]);
+let processingAllCustomers = false;
 
 // Initialize customer data
 initializeCustomerData();
@@ -163,6 +167,8 @@ function setupEventListeners(): void {
         updateCustomerButton.disabled = true;
         customerNameInput.disabled = false;
         customerNameInput.value = "";
+      }).catch((error) => {
+        showErrorModal(error instanceof Error ? error.message : String(error));
       });
     });
   }
@@ -396,12 +402,12 @@ function handleCustomerSelectChange(): void {
     updateCustomerButton.innerHTML = "צור";
   } else if (customerSelect.value === "delete") {
     customerNameInput.value = selectedCustomerDataEntryName;
-    updateCustomerButton.disabled = false;
+    updateCustomerButton.disabled = processingAllCustomers;
     updateCustomerButton.innerHTML = "מחק";
     customerNameInput.disabled = true;
   } else {
     customerNameInput.value = customerSelect.value;
-    updateCustomerButton.disabled = customerNameInput.value === selectedCustomerDataEntryName;
+    updateCustomerButton.disabled = processingAllCustomers || customerNameInput.value === selectedCustomerDataEntryName;
     customerNameInput.disabled = false;
     updateCustomerButton.innerHTML = "עדכן";
     // If selecting an existing customer, switch to it immediately
@@ -414,9 +420,17 @@ function handleCustomerSelectChange(): void {
 }
 
 function handleCustomerNameInput(): void {
+  if (processingAllCustomers) {
+    updateCustomerButton.disabled = true;
+    return;
+  }
   const inputValue = customerNameInput.value.trim();
   const isEmpty = inputValue === "";
   const isSameAsCurrent = inputValue === selectedCustomerDataEntryName;
+  if (isCustomerCommand()) {
+    updateCustomerButton.disabled = false;
+    return;
+  }
 
   // Check if name already exists (for both new and existing customers)
   let isDuplicate = false;
@@ -429,7 +443,17 @@ function handleCustomerNameInput(): void {
   updateCustomerButton.disabled = isEmpty || isSameAsCurrent || isDuplicate;
 }
 
+function isCustomerCommand(): boolean {
+  return (customerSelect.value === "new" || customerSelect.value === "duplicate") &&
+    customerCommands.has(customerNameInput.value);
+}
+
 async function handleUpdateCustomer(): Promise<void> {
+  if (processingAllCustomers) return;
+  if (isCustomerCommand()) {
+    await handleCustomerCommand(customerNameInput.value);
+    return;
+  }
   try {
     if (customerSelect.value === "duplicate") {
       await duplicateCustomerDataEntry(customerNameInput.value.trim());
@@ -454,6 +478,107 @@ async function handleUpdateCustomer(): Promise<void> {
     const errorMessage = error instanceof Error ? error.message : String(error);
     showErrorModal(errorMessage);
   }
+}
+
+async function handleCustomerCommand(command: string): Promise<void> {
+  if (!customerCommands.has(command)) return;
+
+  const startedAt = Date.now();
+  processingAllCustomers = true;
+  updateCustomerButton.disabled = true;
+  customerOverlay.classList.remove("active");
+  const overlay = document.getElementById("loadingOverlay");
+  const message = document.getElementById("loadingMessage");
+  const progress = document.getElementById("loadingProgress");
+  const current = document.getElementById("currentProgress");
+  const total = document.getElementById("totalProgress");
+  const unit = document.getElementById("progressUnit");
+  const cancel = document.getElementById("cancelLoadingButton");
+  const originalCustomer = selectedCustomerDataEntryName;
+  let selectionChanged = false;
+  let stopped = false;
+  let errorPromptShown = false;
+  let completion: { message: string; error?: boolean } | undefined;
+
+  try {
+    if (overlay) overlay.classList.add("active");
+    if (message) message.textContent = "מעבדת מסמכים עבור כל הלקוחות...";
+    if (progress) progress.style.display = "none";
+    if (current) current.textContent = "0";
+    if (unit) unit.textContent = "לקוחות";
+    if (cancel) cancel.style.display = "none";
+
+    const result = await processAllCustomers(
+      (completed, customerCount, customerName) => {
+        if (message) message.textContent = customerName
+          ? `מעבדת מסמכים עבור ${customerName}...`
+          : "מעבדת מסמכים עבור כל הלקוחות...";
+        if (progress) progress.style.display = customerCount ? "block" : "none";
+        if (current) current.textContent = String(completed);
+        if (total) total.textContent = String(customerCount);
+      },
+      async (name) => {
+        selectionChanged = true;
+        await updateSelectedCustomer(name);
+      },
+      notifyCustomerDocumentsProcessed,
+      async (failure, hasMore) => {
+        if (command === "processAllNoStop") return true;
+        errorPromptShown = true;
+        if (overlay) overlay.classList.remove("active");
+        const next = hasMore ? " האם להמשיך ללקוח הבא?" : " לא נותרו לקוחות נוספים.";
+        const proceed = await showErrorModal(`שגיאה בעיבוד המסמכים עבור ${failure.name}: ${failure.message}.${next} ${formatElapsedTime(startedAt)}`, "המשך");
+        if (proceed && overlay) overlay.classList.add("active");
+        return proceed;
+      },
+    );
+
+    stopped = result.stopped;
+    if (result.authStopped) {
+      return;
+    }
+    if (result.total === 0) {
+      completion = { message: "לא נמצאו לקוחות לעיבוד." };
+    } else if (result.failures.length) {
+      const failures = result.failures.map(({ name, message }) => `${name}: ${message}`).join(" | ");
+      completion = {
+        message: stopped
+          ? `העיבוד נעצר. הושלם עבור ${result.completed - result.failures.length} מתוך ${result.total} לקוחות. ${failures}`
+          : `העיבוד הסתיים. הושלם עבור ${result.completed - result.failures.length} מתוך ${result.total} לקוחות. ${failures}`,
+        error: stopped && !errorPromptShown,
+      };
+    } else {
+      const warnings = result.warnings ? ` נמצאו ${result.warnings} אזהרות. ניתן לצפות בהן בתוצאות של כל לקוח.` : "";
+      completion = { message: `העיבוד הושלם עבור ${result.completed} לקוחות.${warnings}` };
+    }
+  } catch (error) {
+    console.error("Processing all customers failed:", error);
+    completion = { message: error instanceof Error ? error.message : String(error), error: true };
+  } finally {
+    if (selectionChanged && SignedIn && !stopped) {
+      try {
+        await updateSelectedCustomer(originalCustomer);
+      } catch (error) {
+        console.error("Restoring the selected customer failed:", error);
+        completion = { message: error instanceof Error ? error.message : String(error), error: true };
+      }
+    }
+    if (overlay) overlay.classList.remove("active");
+    processingAllCustomers = false;
+    if (customerOverlay.classList.contains("active")) handleCustomerNameInput();
+  }
+  if (completion) {
+    const message = `${completion.message} ${formatElapsedTime(startedAt)}`;
+    if (completion.error) showErrorModal(message);
+    else showInfoModal(message, true);
+  }
+}
+
+function formatElapsedTime(startedAt: number): string {
+  const elapsedSeconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+  const minutes = Math.floor(elapsedSeconds / 60);
+  const seconds = elapsedSeconds % 60;
+  return `זמן כולל: ${minutes} ${minutes === 1 ? "דקה" : "דקות"} ו-${seconds} ${seconds === 1 ? "שנייה" : "שניות"}.`;
 }
 
 async function handleDeleteAccount(): Promise<void> {

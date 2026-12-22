@@ -6,7 +6,7 @@ import { cookieUtils } from "./cookieUtils.js";
 export let UserEmailValue = "";
 export let UserRole = "";
 export let SignedIn = false;
-export const UIVersion = "1.92";
+export const UIVersion = "1.93";
 export let ServerVersion = "";
 
 export const WarningPopupMessage =
@@ -23,7 +23,7 @@ let customerListCacheTimestamp: number = 0;
 const CUSTOMER_LIST_CACHE_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 const fetchConfig = { mode: "cors" as RequestMode };
 
-type EventCallback = () => void;
+type EventCallback = () => void | Promise<void>;
 const listeners: Record<string, EventCallback[]> = {};
 
 export function isAnonymous(): boolean {
@@ -37,11 +37,9 @@ export function on(eventName: string, callback: EventCallback): void {
   listeners[eventName].push(callback);
 }
 
-function emit(eventName: string): void {
+function emit(eventName: string): Promise<void> {
   const callbacks = listeners[eventName];
-  if (callbacks) {
-    callbacks.forEach((callback) => callback());
-  }
+  return Promise.all(callbacks?.map((callback) => callback()) ?? []).then(() => undefined);
 }
 function updateSignInState(bool: boolean): void {
   SignedIn = bool;
@@ -66,10 +64,11 @@ export function loadSelectedCustomerFromStorage(): string {
   return sessionStorage.getItem(SELECTED_CUSTOMER_STORAGE_KEY) || DEFAULT_CUSTOMER_DATA_ENTRY_NAME;
 }
 
-export function updateSelectedCustomer(newCustomerName: string): void {
+export function updateSelectedCustomer(newCustomerName: string): Promise<void> {
   selectedCustomerDataEntryName = newCustomerName;
-  emit("selectedCustomerChanged");
+  const notification = emit("selectedCustomerChanged");
   saveSelectedCustomerToStorage(newCustomerName);
+  return notification;
 }
 
 // Customer list cache management
@@ -93,6 +92,73 @@ export function setCustomerListCache(customerData: { name: string; modified: num
 
 export function getCustomerListCache(): { name: string; modified: number; dbver: number }[] | null {
   return customerListCache;
+}
+
+export function notifyCustomerDocumentsProcessed(): Promise<void> {
+  return emit("customerDocumentsProcessed");
+}
+
+export interface ProcessAllCustomersResult {
+  total: number;
+  completed: number;
+  failures: { name: string; message: string }[];
+  warnings: number;
+  stopped: boolean;
+  authStopped: boolean;
+}
+
+export async function processAllCustomers(
+  onProgress?: (completed: number, total: number, customerName?: string) => void,
+  onCustomer?: (customerName: string) => void | Promise<void>,
+  onProcessed?: () => void | Promise<void>,
+  onError?: (failure: { name: string; message: string }, hasMore: boolean) => boolean | Promise<boolean>,
+): Promise<ProcessAllCustomersResult> {
+  const customers = await loadCustomerList(true);
+  const result: ProcessAllCustomersResult = { total: customers.length, completed: 0, failures: [], warnings: 0, stopped: false, authStopped: false };
+  onProgress?.(0, result.total);
+
+  for (const [index, customer] of customers.entries()) {
+    onProgress?.(result.completed, result.total, customer.name);
+    await onCustomer?.(customer.name);
+    let receivedResult = false;
+    let failure: { name: string; message: string } | undefined;
+    try {
+      const response = await fetch(`${API_BASE_URL}/processFiles`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ customerDataEntryName: customer.name }),
+      });
+      if (!(await handleAuthResponse(response, "Process files failed"))) {
+        result.stopped = true;
+        result.authStopped = true;
+        break;
+      }
+      const messages = await response.json();
+      receivedResult = true;
+      if (messages.fatalProcessingError) {
+        failure = { name: customer.name, message: messages.fatalProcessingError };
+      }
+      if (messages.processingWarnings?.length) {
+        result.warnings += messages.processingWarnings.length;
+      }
+    } catch (error) {
+      console.error(`Failed to process customer ${customer.name}:`, error);
+      failure = { name: customer.name, message: error instanceof Error ? error.message : String(error) };
+    }
+    if (receivedResult) await onProcessed?.();
+    result.completed++;
+    onProgress?.(result.completed, result.total);
+    if (failure) {
+      result.failures.push(failure);
+      if (!(await onError?.(failure, index + 1 < customers.length))) {
+        result.stopped = true;
+        break;
+      }
+    }
+  }
+
+  return result;
 }
 
 // Authentication functions
@@ -595,10 +661,11 @@ export async function handleAuthResponse(response: any, errorMessage: string) {
 }
 
 // General warning modal function that returns a promise
-export function showInfoModal(message: string) {
+export function showInfoModal(message: string, plainText = false) {
   return new Promise((resolve) => {
     const infoMessage = document.getElementById("infoMessage") as HTMLDivElement;
-    infoMessage.innerHTML = message;
+    if (plainText) infoMessage.textContent = message;
+    else infoMessage.innerHTML = message;
 
     const modal = document.getElementById("generalInfoModal") as HTMLDivElement;
     modal.style.display = "block";
@@ -617,13 +684,16 @@ export function showInfoModal(message: string) {
   });
 }
 
-// General warning modal function that returns a promise
-export function showErrorModal(message: string) {
+export function showErrorModal(message: string, continueLabel?: string): Promise<boolean> {
   return new Promise((resolve) => {
     const errorMessage = document.getElementById("errorMessage") as HTMLDivElement;
     errorMessage.textContent = message;
 
     const modal = document.getElementById("generalErrorModal") as HTMLDivElement;
+    const confirmButton = modal.querySelector(".confirm-button") as HTMLButtonElement;
+    const cancelButton = modal.querySelector(".cancel-button") as HTMLButtonElement;
+    confirmButton.textContent = continueLabel ?? "אישור";
+    cancelButton.style.display = continueLabel ? "" : "none";
     modal.style.display = "block";
 
     // Handle close button
@@ -632,8 +702,13 @@ export function showErrorModal(message: string) {
       resolve(false);
     };
 
+    cancelButton.onclick = () => {
+      modal.style.display = "none";
+      resolve(false);
+    };
+
     // Handle confirm button
-    (modal.querySelector(".confirm-button") as HTMLButtonElement).onclick = () => {
+    confirmButton.onclick = () => {
       modal.style.display = "none";
       resolve(true);
     };
