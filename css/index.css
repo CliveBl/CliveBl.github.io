@@ -346,7 +346,7 @@ ul {
   display: none;
 }
 
-.drive-file-link {
+.storage-provider-file-link {
   color: var(--button-color);
   margin: 0 6px;
   white-space: nowrap;
@@ -1287,11 +1287,19 @@ ul {
 }
 
 .custom-file-input label.disabled,
-button:disabled {
+button:disabled,
+#saveAllButton[aria-disabled="true"],
+.form-action-button.form-save-button[aria-disabled="true"] {
   opacity: 0.6;
   cursor: not-allowed;
   background-color: var(--disabled-bg);
   color: var(--disabled-text);
+}
+
+#saveAllButton,
+#saveAllButton[aria-disabled],
+.form-action-button.form-save-button[aria-disabled] {
+  cursor: pointer;
 }
 
 .custom-file-input input[type="file"]:disabled + label {
@@ -1838,7 +1846,7 @@ input#feedbackEmail {
 }
 
 .edit-button,
-.accordion-button-container .drive-file-link {
+.accordion-button-container .storage-provider-file-link {
   background: transparent;
   border: none;
   padding: 4px;
@@ -1856,12 +1864,12 @@ input#feedbackEmail {
   display: none;
 }
 
-.accordion-button-container .drive-file-link {
+.accordion-button-container .storage-provider-file-link {
   display: inline-flex;
 }
 
 .edit-button:hover,
-.accordion-button-container .drive-file-link:hover {
+.accordion-button-container .storage-provider-file-link:hover {
   background-color: var(--button-color-hover);
 }
 
@@ -3198,7 +3206,7 @@ textarea.field-text-input {
   margin-top: 0;
 }
 
-.account-section:last-child {
+.account-section:last-of-type {
   margin-bottom: 0;
 }
 
@@ -3402,7 +3410,8 @@ textarea.field-text-input {
 }
 
 /* Dynamic red border styles for upload buttons, doc selects, and process button */
-.custom-file-input label.no-files-border {
+.custom-file-input label.no-files-border,
+.custom-file-input #drivePickerButton.no-files-border {
   border: 3px solid var(--error-border);
   border-radius: 8px;
   animation: pulseBorder 2s ease-in-out infinite;

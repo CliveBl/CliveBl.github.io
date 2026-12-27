@@ -1,5 +1,6 @@
 import { debug } from "./constants.js";
 import { showProgressOverlay, updateProgress, hideProgressOverlay } from "./index.js";
+import type { StorageProviderReference } from "./storageProvider.js";
 interface DriveDocument {
   id: string;
   name: string;
@@ -12,12 +13,7 @@ interface DriveDocument {
 const FOLDER_MIME_TYPE = "application/vnd.google-apps.folder";
 const FILE_MIME_TYPES = ["application/json", "application/pdf", "image/jpeg", "image/jpg", "image/jfif", "image/gif", "image/bmp", "image/png"];
 
-export interface DriveReference {
-  googleDriveFileId: string;
-  googleDriveResourceKey?: string;
-}
-
-export interface DriveFile extends DriveReference {
+export interface DriveFile extends StorageProviderReference {
   file: File;
   relativePath?: string;
 }
@@ -71,22 +67,6 @@ export function createDrivePickerSessionUpdater(
       }
     }
   };
-}
-
-export function createDriveLink(reference: Partial<DriveReference>): HTMLAnchorElement | null {
-  if (!reference.googleDriveFileId) return null;
-  const url = new URL(`https://drive.google.com/file/d/${encodeURIComponent(reference.googleDriveFileId)}/view`);
-  if (reference.googleDriveResourceKey) {
-    url.searchParams.set("resourcekey", reference.googleDriveResourceKey);
-  }
-  const link = document.createElement("a");
-  link.href = url.toString();
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = "פתיחה ב-Google Drive";
-  link.className = "drive-file-link";
-  link.addEventListener("click", (event) => event.stopPropagation());
-  return link;
 }
 
 interface PickerResponse {
@@ -272,9 +252,9 @@ try {
     }
     files.push({
       file: new File([blob], doc.name, { type: doc.mimeType }),
-      googleDriveFileId: doc.id,
+      storageProviderID: `GD_${doc.id}`,
       ...(doc.relativePath ? { relativePath: doc.relativePath } : {}),
-      ...(doc.resourceKey ? { googleDriveResourceKey: doc.resourceKey } : {}),
+      ...(doc.resourceKey ? { storageProviderAdditionalInfo: doc.resourceKey } : {}),
     });
   }
 } finally {

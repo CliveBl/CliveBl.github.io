@@ -19,9 +19,10 @@ import {
 // Import image utilities
 import { convertImageToBWAndResize } from "./imageUtils.js";
 import { cookieUtils } from "./cookieUtils.js";
-import { hasUnsavedChanges, saveAllChanges, displayFileInfoInExpandableArea, editableFileListHasEntries, editableGetDocTypes, editableRemoveFileList, editableOpenFileListEntry } from "./editor.js";
+import { hasUnsavedChanges, saveAllChanges, exportAllForms, updateSaveAllButtonState, displayFileInfoInExpandableArea, editableFileListHasEntries, editableGetDocTypes, editableRemoveFileList, editableOpenFileListEntry } from "./editor.js";
 import { API_BASE_URL, AUTH_BASE_URL } from "./env.js";
-import { createDriveLink, createDrivePickerSessionUpdater, DriveFile, setupDrivePicker } from "./drivePicker.js";
+import { createDrivePickerSessionUpdater, DriveFile, setupDrivePicker } from "./drivePicker.js";
+import { createStorageProviderLink } from "./storageProvider.js";
 
 const MAX_FILE_SIZE = 14 * 1024 * 1024; // 14MB in bytes
 const LOCAL_DB_VERSION = 1;
@@ -434,7 +435,7 @@ export function updateButtons(hasEntries: boolean) {
   if (processButton) {
     processButton.disabled = !hasEntries;
     deleteAllButton.disabled = !hasEntries;
-    saveAllButton.disabled = !hasEntries || !hasUnsavedChanges();
+    updateSaveAllButtonState(hasEntries);
 
     updateBorderStyles(hasEntries);
   }
@@ -442,13 +443,13 @@ export function updateButtons(hasEntries: boolean) {
 
 // Function to update border styles based on file count
 function updateBorderStyles(hasEntries: boolean) {
-  const uploadLabels = document.querySelectorAll(".custom-file-input label");
+  const uploadButtons = document.querySelectorAll(".custom-file-input label, .custom-file-input #drivePickerButton");
   const docSelects = document.querySelectorAll(".doc-controls select");
 
   if (hasEntries) {
     // Files exist: remove red border from upload buttons and doc selects, add to process button
-    uploadLabels.forEach((label) => {
-      label.classList.remove("no-files-border");
+    uploadButtons.forEach((button) => {
+      button.classList.remove("no-files-border");
     });
     docSelects.forEach((select) => {
       select.classList.remove("no-files-border");
@@ -456,8 +457,8 @@ function updateBorderStyles(hasEntries: boolean) {
     processButton.classList.add("has-files-border");
   } else {
     // No files: add red border to upload buttons and doc selects, remove from process button
-    uploadLabels.forEach((label) => {
-      label.classList.add("no-files-border");
+    uploadButtons.forEach((button) => {
+      button.classList.add("no-files-border");
     });
     docSelects.forEach((select) => {
       select.classList.add("no-files-border");
@@ -1317,8 +1318,8 @@ async function uploadFiles(validFiles: File[], replacedFileId: string | null = n
           replacedFileId: replacedFileId,
           imageHash: hash,
           ...(!isAnonymous() && driveFile ? {
-            googleDriveFileId: driveFile.googleDriveFileId,
-            ...(driveFile.googleDriveResourceKey ? { googleDriveResourceKey: driveFile.googleDriveResourceKey } : {}),
+            storageProviderID: driveFile.storageProviderID,
+            ...(driveFile.storageProviderAdditionalInfo ? { storageProviderAdditionalInfo: driveFile.storageProviderAdditionalInfo } : {}),
           } : undefined),
         };
         formData.append(
@@ -1341,7 +1342,7 @@ async function uploadFiles(validFiles: File[], replacedFileId: string | null = n
             });
           } else {
             // Call uploadFile endpoint when LOCAL_FORM_STORAGE is false
-            response = await fetch(`${API_BASE_URL}/uploadFile`, {
+            response = await fetch(`${API_BASE_URL}/uploadFileV2`, {
               method: "POST",
               headers: {},
               credentials: "include",
@@ -1984,8 +1985,13 @@ async function downloadResult(file: { fileName: string; id: string }) {
 }
 
 if (saveAllButton) {
-  saveAllButton.addEventListener("click", async () => {
+  saveAllButton.addEventListener("click", async (event) => {
     try {
+      if (event.ctrlKey) {
+        await exportAllForms();
+        return;
+      }
+      if (!hasUnsavedChanges()) return;
       if (!SignedIn) {
         debug("no auth token");
         return;
@@ -2293,12 +2299,11 @@ export function addFileToList(fileInfo: any) {
 
   // Add edit button to the button container.
   buttonContainer.appendChild(editButton);
-  const driveLink = createDriveLink(fileInfo);
-  if (driveLink) {
-    driveLink.title = "פתיחה ב-Google Drive";
-    driveLink.setAttribute("aria-label", driveLink.title);
-    driveLink.textContent = "📂";
-    buttonContainer.appendChild(driveLink);
+  const storageProviderLink = createStorageProviderLink(fileInfo);
+  if (storageProviderLink) {
+    storageProviderLink.setAttribute("aria-label", storageProviderLink.title);
+    storageProviderLink.textContent = "📂";
+    buttonContainer.appendChild(storageProviderLink);
   }
 
   // Add button container to the top of accordion content
@@ -2307,7 +2312,7 @@ export function addFileToList(fileInfo: any) {
   fileInfoElement.appendChild(accordionContent);
 
   // Add all fileInfo fields that aren't already displayed
-  const excludedFields = ["fileName", "type", "fileId", "matchTag", "noteText", "googleDriveFileId", "googleDriveResourceKey"];
+  const excludedFields = ["fileName", "type", "fileId", "matchTag", "noteText", "storageProviderID", "storageProviderAdditionalInfo"];
   Object.entries(fileInfo).forEach(([key, value]) => {
     //if (!excludedFields.includes(key) && value !== null) {
     if (!excludedFields.includes(key)) {

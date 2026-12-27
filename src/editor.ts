@@ -16,10 +16,10 @@ import {
   updateProgress,
   hideProgressOverlay,
 } from "./index.js";
-import { selectedCustomerDataEntryName, isAnonymous } from "./authService.js";
+import { selectedCustomerDataEntryName, isAnonymous, getBasicInfo } from "./authService.js";
 
 import { API_BASE_URL } from "./env.js";
-import { createDriveLink } from "./drivePicker.js";
+import { createStorageProviderLink } from "./storageProvider.js";
 import { debug, is106TypeForm, getElementTitle, isCurrencyField, isExceptionalIntegerField, isFieldValidForTaxYear, dummyName, dummyIdNumber, NO_YEAR } from "./constants.js";
 /* ********************************************************** Generic modal ******************************************************************** */
 
@@ -56,7 +56,7 @@ function formatTextArea(key: string, textarea: HTMLTextAreaElement, fieldValue: 
   }).observe(textarea);
 }
 
-const excludedHeaderFields = ["organizationName", "clientIdentificationNumber", "clientName", "documentType", "type", "fileId", "matchTag", "fieldTypes", "googleDriveFileId", "googleDriveResourceKey"];
+const excludedHeaderFields = ["organizationName", "clientIdentificationNumber", "clientName", "documentType", "type", "fileId", "matchTag", "fieldTypes", "storageProviderID", "storageProviderAdditionalInfo"];
 const readOnlyFields = ["fileName", "reasonText"];
 const addFieldsText: string = "הצג כל השדות";
 const removeFieldsText: string = "הצג שדות שיש ערכים בלבד";
@@ -123,15 +123,30 @@ const collectionNamesSet = new Set(["fields", "genericFields", "children", "dist
 
 const saveAllButton = document.getElementById("saveAllButton") as HTMLButtonElement;
 
+function setFormActionButtonState(button: HTMLButtonElement, enabled: boolean) {
+  if (button.classList.contains("form-save-button")) {
+    button.setAttribute("aria-disabled", String(!enabled));
+  } else {
+    button.disabled = !enabled;
+  }
+}
+
 function getEnabledSaveButtons() {
   return Array.from(document.querySelectorAll(".form-action-button")).filter((button) => {
     const htmlButton = button as HTMLButtonElement;
-    return !htmlButton.disabled && htmlButton.textContent?.includes("שמור");
+    return !htmlButton.disabled && htmlButton.getAttribute("aria-disabled") !== "true" && htmlButton.textContent?.includes("שמור");
   }) as HTMLButtonElement[];
 }
 
 export function hasUnsavedChanges() {
   return getEnabledSaveButtons().length > 0;
+}
+
+export function updateSaveAllButtonState(hasEntries: boolean) {
+  if (!saveAllButton) return;
+  const canExport = hasEntries || (Array.isArray(globalAllFilesData) && globalAllFilesData.length > 0);
+  saveAllButton.disabled = !canExport;
+  saveAllButton.setAttribute("aria-disabled", String(!hasEntries || !hasUnsavedChanges()));
 }
 
 function clearGenericOnlyIndicator(option: string): string {
@@ -186,7 +201,7 @@ function redrawDocumentTypeNoteIndicator(accordionContainer: Element, fileData: 
 }
 
 function getDataFromControls(accordionBody: HTMLDivElement, fileData: any) {
-  const updatedData = { ...fileData }; // Clone original fileData
+  const updatedData = { ...fileData, ...(fileData.fields ? { fields: { ...fileData.fields } } : {}) };
 
   function normalizeDate(dateValue: string) {
     if (dateValue) {
@@ -233,7 +248,7 @@ function getDataFromControls(accordionBody: HTMLDivElement, fileData: any) {
     return fieldValue;
   }
 
-  const formDetails = configurationData.formTypes.find((form) => form.formType === fileData.type) as { fieldTypes?: string[] };
+  const formDetails = configurationData?.formTypes.find((form) => form.formType === fileData.type) as { fieldTypes?: string[] } | undefined;
 
   // Update regular fields
   accordionBody.querySelectorAll("input[data-field-name],textarea[data-field-name],select[data-field-name],div[data-field-name]:not(.item-container input)").forEach((htmlElement: Element) => {
@@ -241,9 +256,9 @@ function getDataFromControls(accordionBody: HTMLDivElement, fileData: any) {
     const isInItemContainer = htmlElement.closest(".item-container") !== null;
     if (!isInItemContainer) {
       const fieldName = htmlElement.getAttribute("data-field-name") as string;
-      const isField = formDetails.fieldTypes?.find((field) => field === fieldName) !== undefined;
+      const isField = formDetails?.fieldTypes?.find((field) => field === fieldName) !== undefined;
       const fieldValue = getControlValue(htmlElement as HTMLElement, fieldName);
-      if (isField) {
+      if (isField && updatedData.fields) {
         updatedData.fields[fieldName] = fieldValue;
       } else if (fieldName in fileData) {
         updatedData[fieldName] = fieldValue;
@@ -309,6 +324,10 @@ export function editableRemoveFileList() {
   if (expandableArea) {
     expandableArea.innerHTML = "";
   }
+  globalAllFilesData = null;
+  globalBackupAllFilesData = null;
+  globalWithAllFieldsMap.clear();
+  updateSaveAllButtonState(false);
 }
 
 export function editableOpenFileListEntry(fileName: string, property: string | null, shouldScrollTo = true) {
@@ -528,11 +547,11 @@ function clearAllChanged(accordianBody: HTMLDivElement) {
     element.classList.remove("changed");
     element.classList.remove("error");
   });
-  // Disable save and cancel buttons
+  // Disable save and cancel actions
   accordianBody.querySelectorAll(".form-action-button").forEach((button) => {
-    (button as HTMLButtonElement).disabled = true;
+    setFormActionButtonState(button as HTMLButtonElement, false);
   });
-  saveAllButton.disabled = true;
+  updateSaveAllButtonState(editableFileListHasEntries());
 }
 
 export async function displayFileInfoInExpandableArea(allFilesData: any, backupAllFilesData: any, isNewlyUploadedFile = false) {
@@ -540,6 +559,8 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
   globalAllFilesData = allFilesData;
   globalBackupAllFilesData = backupAllFilesData;
   globalRenderFields = renderFields;
+  globalWithAllFieldsMap.clear();
+  updateSaveAllButtonState(allFilesData.length > 0);
 
   const expandableArea = document.getElementById("expandableAreaUploadFiles") as HTMLDivElement;
   if (!expandableArea) {
@@ -811,9 +832,9 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
     const actionButtons = accordianBody.querySelectorAll(".form-action-button");
     const buttonsArray: HTMLButtonElement[] = Array.from(actionButtons) as HTMLButtonElement[];
     buttonsArray.forEach((button: HTMLButtonElement) => {
-      button.disabled = false;
+      setFormActionButtonState(button, true);
     });
-    saveAllButton.disabled = false;
+    updateSaveAllButtonState(true);
   }
 
   function isDateFormatValid(dateString: string): boolean {
@@ -1089,12 +1110,11 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
         valueLabel.textContent = fieldValue.value || "";
         if (key === "fileName") {
           valueLabel.dir = "ltr";
-          const driveLink = createDriveLink(fileData);
-          if (driveLink) {
-            driveLink.textContent = valueLabel.textContent;
-            driveLink.title = "פתיחה ב-Google Drive";
-            driveLink.className = "";
-            valueLabel.replaceChildren(driveLink);
+          const storageProviderLink = createStorageProviderLink(fileData);
+          if (storageProviderLink) {
+            storageProviderLink.textContent = valueLabel.textContent;
+            storageProviderLink.className = "";
+            valueLabel.replaceChildren(storageProviderLink);
           }
         }
         valueLabel.className = "read-only-field-value";
@@ -1680,6 +1700,11 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
         if (backupFormIndex !== -1) {
           backupAllFilesData.splice(backupFormIndex, 1);
         }
+        const formIndex = allFilesData.findIndex((form: any) => form.fileId === fileData.fileId);
+        if (formIndex !== -1) {
+          allFilesData.splice(formIndex, 1);
+        }
+        globalWithAllFieldsMap.delete(fileData.fileId);
 
         const hasEntries = editableFileListHasEntries();
 
@@ -1720,9 +1745,10 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
     // Create the save button
     const saveButton = document.createElement("button") as HTMLButtonElement;
     saveButton.type = "button";
-    saveButton.className = "form-action-button";
-    saveButton.disabled = true;
+    saveButton.className = "form-action-button form-save-button";
+    setFormActionButtonState(saveButton, false);
     saveButton.textContent = "שמור שינויים";
+    saveButton.title = "שומר את השינויים בטופס. Ctrl+לחיצה מייצאת את הטופס לקובץ JSON";
 
     // Create the cancel button
     const cancelButton = document.createElement("button") as HTMLButtonElement;
@@ -1750,51 +1776,20 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
     saveButton.onclick = async (event: MouseEvent) => {
       // Check if Ctrl key is pressed
       if (event.ctrlKey) {
-        // Show exporting state
         saveButton.classList.add("save-button-exporting");
-
-        // Save as JSON file
-        const formData = getDataFromControls(accordianBody, fileData);
-
-        // Create a clean version of the data for export (remove internal fields)
-        const exportData = {
-          ...formData,
-          // Remove internal fields that shouldn't be exported
-          fileId: undefined,
-          googleDriveFileId: undefined,
-          googleDriveResourceKey: undefined,
-        };
-
-        // Create the JSON blob
-        const jsonString = JSON.stringify(exportData, null, 2);
-        const blob = new Blob([jsonString], { type: "application/json" });
-
-        // Use the original fileName with .json extension (replacing existing extension)
-        const fileName = fileData.fileName ? fileData.fileName.replace(/\.[^/.]+$/, "") + ".json" : "form.json";
-
-        // Check if Web Share API is available (mobile browsers)
-        if (navigator.share && /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-          try {
-            const file = new File([blob], fileName, { type: "application/json" });
-            await navigator.share({
-              title: "Form Data Export",
-              text: "Exported form data as JSON",
-              files: [file],
-            });
-            addMessage("קובץ JSON נשלח בהצלחה", "success");
-          } catch (error) {
-            // Fallback to download method
-            downloadFile(blob, fileName);
-          }
-        } else {
-          // Desktop or fallback method
-          downloadFile(blob, fileName);
+        try {
+          const formData = getDataFromControls(accordianBody, fileData);
+          await exportSingleForm(formData);
+        } catch (error) {
+          console.error("Export form failed:", error);
+          addMessage("שגיאה בייצוא המסמך: " + (error instanceof Error ? error.message : String(error)), "error");
+        } finally {
+          saveButton.classList.remove("save-button-exporting");
         }
-
-        // Reset button appearance
-        saveButton.classList.remove("save-button-exporting");
         return;
       }
+
+      if (saveButton.getAttribute("aria-disabled") === "true") return;
 
       try {
         // Normal save behavior (existing code)
@@ -1812,6 +1807,8 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
               if (updatedBackupData) {
                 // Replace the form in the allFilesData array with the form in the backupAllFilesData array
                 backupAllFilesData[backupFormIndex] = updatedBackupData[backupFormIndex];
+                const currentFormIndex = allFilesData.findIndex((form: any) => form.fileId === fileData.fileId);
+                if (currentFormIndex !== -1) allFilesData[currentFormIndex] = updatedBackupData[backupFormIndex];
               }
               const accordionContainer = accordianBody.closest(".accordion-container");
               if (accordionContainer) {
@@ -1832,19 +1829,63 @@ export async function displayFileInfoInExpandableArea(allFilesData: any, backupA
     };
   }
 
-  // Helper function for file download
-  function downloadFile(blob: Blob, fileName: string) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    addMessage("קובץ JSON נשמר בהצלחה", "success");
+}
+
+function getFormExportData(form: any) {
+  const { fileId, ...exportData } = form;
+  return exportData;
+}
+
+function getCustomerExportFileName(customerName: string): string {
+  const safeCustomerName = customerName.replace(/[<>:"/\\|?*\u0000-\u001f\u007f-\u009f]/g, "_");
+  return `Taxesil_${safeCustomerName}.json`;
+}
+
+async function getExportDbVer(): Promise<number | null> {
+  let basicInfo = await getBasicInfo();
+  if (!Number.isInteger(basicInfo?.dbVer)) {
+    basicInfo = await getBasicInfo(true);
   }
+  if (!Number.isInteger(basicInfo?.dbVer)) {
+    addMessage("לא ניתן לקבל את גרסת מסד הנתונים לייצוא", "error");
+    return null;
+  }
+  return basicInfo.dbVer;
+}
+
+export async function exportSingleForm(form: any) {
+  const dbVer = await getExportDbVer();
+  if (dbVer === null) return;
+  const fileName = form.fileName ? form.fileName.replace(/\.[^/.]+$/, "") + ".json" : "form.json";
+  await exportFormsAsJson({ exportedDocument: { dbVer, Document: getFormExportData(form) } }, fileName);
+}
+
+async function exportFormsAsJson(data: unknown, fileName: string) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  if (navigator.share && /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+    try {
+      const file = new File([blob], fileName, { type: "application/json" });
+      await navigator.share({
+        title: "Form Data Export",
+        text: "Exported form data as JSON",
+        files: [file],
+      });
+      addMessage("קובץ JSON נשלח בהצלחה", "success");
+      return;
+    } catch (error) {
+      // Fall back to downloading if sharing is unavailable or fails.
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  addMessage("קובץ JSON נשמר בהצלחה", "success");
 }
 
 // Global variables to store data for saveAllChanges function
@@ -1852,6 +1893,34 @@ let globalAllFilesData: any = null;
 let globalBackupAllFilesData: any = null;
 let globalRenderFields: ((fileData: any, accordianBody: HTMLDivElement, withAllFields?: boolean) => void) | null = null;
 let globalWithAllFieldsMap: Map<string, boolean> = new Map();
+
+export async function exportAllForms() {
+  if (!Array.isArray(globalAllFilesData) || globalAllFilesData.length === 0) {
+    addMessage("אין טפסים לייצוא", "info");
+    return;
+  }
+  const dbVer = await getExportDbVer();
+  if (dbVer === null) return;
+  const bodies = new Map<string, HTMLDivElement>();
+  document.querySelectorAll("#expandableAreaUploadFiles #accordionContainer").forEach((container) => {
+    const fileId = container.getAttribute("data-file-id");
+    const body = container.querySelector(".accordian-body") as HTMLDivElement | null;
+    if (fileId && body) bodies.set(fileId, body);
+  });
+  const forms = globalAllFilesData.map((file: any) => {
+    const body = bodies.get(file.fileId);
+    return getFormExportData(body ? getDataFromControls(body, file) : file);
+  });
+  const data = {
+    exportedDocuments: {
+      customerName: selectedCustomerDataEntryName,
+      exportTime: new Date().toISOString(),
+      dbVer,
+      Documents: forms,
+    },
+  };
+  await exportFormsAsJson(data, getCustomerExportFileName(selectedCustomerDataEntryName));
+}
 
 export async function saveAllChanges() {
   try {
@@ -1934,6 +2003,8 @@ export async function saveAllChanges() {
               const updatedBackupData = updateFormAllFields(globalBackupAllFilesData, fileData.fileId, fileData.type, updatedData[formIndex], withAllFields);
               if (updatedBackupData) {
                 globalBackupAllFilesData[backupFormIndex] = updatedBackupData[backupFormIndex];
+                const currentFormIndex = globalAllFilesData.findIndex((form: any) => form.fileId === fileData.fileId);
+                if (currentFormIndex !== -1) globalAllFilesData[currentFormIndex] = updatedBackupData[backupFormIndex];
               }
               redrawDocumentTypeNoteIndicator(accordionContainer, globalBackupAllFilesData[backupFormIndex]);
               // Update the display

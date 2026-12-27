@@ -6,7 +6,7 @@ import { cookieUtils } from "./cookieUtils.js";
 export let UserEmailValue = "";
 export let UserRole = "";
 export let SignedIn = false;
-export const UIVersion = "1.94";
+export const UIVersion = "1.95";
 export let ServerVersion = "";
 
 export const WarningPopupMessage =
@@ -112,14 +112,23 @@ export async function processAllCustomers(
   onCustomer?: (customerName: string) => void | Promise<void>,
   onProcessed?: () => void | Promise<void>,
   onError?: (failure: { name: string; message: string }, hasMore: boolean) => boolean | Promise<boolean>,
+  isCancelled?: () => boolean,
 ): Promise<ProcessAllCustomersResult> {
   const customers = await loadCustomerList(true);
   const result: ProcessAllCustomersResult = { total: customers.length, completed: 0, failures: [], warnings: 0, stopped: false, authStopped: false };
   onProgress?.(0, result.total);
 
   for (const [index, customer] of customers.entries()) {
+    if (isCancelled?.()) {
+      result.stopped = true;
+      break;
+    }
     onProgress?.(result.completed, result.total, customer.name);
     await onCustomer?.(customer.name);
+    if (isCancelled?.()) {
+      result.stopped = true;
+      break;
+    }
     let receivedResult = false;
     let failure: { name: string; message: string } | undefined;
     try {
@@ -151,10 +160,14 @@ export async function processAllCustomers(
     onProgress?.(result.completed, result.total);
     if (failure) {
       result.failures.push(failure);
-      if (!(await onError?.(failure, index + 1 < customers.length))) {
+      if (isCancelled?.() || !(await onError?.(failure, index + 1 < customers.length))) {
         result.stopped = true;
         break;
       }
+    }
+    if (isCancelled?.()) {
+      result.stopped = true;
+      break;
     }
   }
 

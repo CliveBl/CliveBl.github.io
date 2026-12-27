@@ -68,6 +68,7 @@ const sendResetButton = document.getElementById("sendResetButton") as HTMLButton
 const createApiKeyButton = document.getElementById("createApiKeyButton") as HTMLButtonElement;
 const revokeApiKeyButton = document.getElementById("revokeApiKeyButton") as HTMLButtonElement;
 const apiSection = document.getElementById("apiSection") as HTMLDivElement;
+const apiSectionSeparator = document.getElementById("apiSectionSeparator") as HTMLDivElement;
 const apiKeyDisplayModal = document.getElementById("apiKeyDisplayModal") as HTMLDivElement;
 const apiKeyDisplay = document.getElementById("apiKeyDisplay") as HTMLInputElement;
 const copyApiKeyButton = document.getElementById("copyApiKeyButton") as HTMLButtonElement;
@@ -505,26 +506,41 @@ async function handleCustomerCommand(command: string): Promise<void> {
   const current = document.getElementById("currentProgress");
   const total = document.getElementById("totalProgress");
   const unit = document.getElementById("progressUnit");
-  const cancel = document.getElementById("cancelLoadingButton");
+  const cancel = document.getElementById("cancelLoadingButton") as HTMLButtonElement | null;
   const originalCustomer = selectedCustomerDataEntryName;
   let selectionChanged = false;
   let stopped = false;
+  let cancelled = false;
   let errorPromptShown = false;
   let completion: { message: string; error?: boolean } | undefined;
+  const cancelProcessing = () => {
+    if (cancelled) return;
+    cancelled = true;
+    if (cancel) cancel.disabled = true;
+    if (message) message.textContent = "מבטלת את העיבוד לאחר סיום הלקוח הנוכחי...";
+  };
 
   try {
     if (overlay) overlay.classList.add("active");
     if (message) message.textContent = "מעבדת מסמכים עבור כל הלקוחות...";
     if (progress) progress.style.display = "none";
     if (current) current.textContent = "0";
+    if (total) total.textContent = "0";
     if (unit) unit.textContent = "לקוחות";
-    if (cancel) cancel.style.display = "none";
+    if (cancel) {
+      cancel.onclick = null;
+      cancel.disabled = false;
+      cancel.style.display = "block";
+      cancel.addEventListener("click", cancelProcessing);
+    }
 
     const result = await processAllCustomers(
       (completed, customerCount, customerName) => {
-        if (message) message.textContent = customerName
-          ? `מעבדת מסמכים עבור ${customerName}...`
-          : "מעבדת מסמכים עבור כל הלקוחות...";
+        if (message && !cancelled) {
+          message.textContent = customerName
+            ? `מעבדת מסמכים עבור ${customerName}...`
+            : "מעבדת מסמכים עבור כל הלקוחות...";
+        }
         if (progress) progress.style.display = customerCount ? "block" : "none";
         if (current) current.textContent = String(completed);
         if (total) total.textContent = String(customerCount);
@@ -535,6 +551,7 @@ async function handleCustomerCommand(command: string): Promise<void> {
       },
       notifyCustomerDocumentsProcessed,
       async (failure, hasMore) => {
+        if (cancelled) return false;
         if (command === "cmd:processAllNoStop") return true;
         errorPromptShown = true;
         if (overlay) overlay.classList.remove("active");
@@ -543,13 +560,19 @@ async function handleCustomerCommand(command: string): Promise<void> {
         if (proceed && overlay) overlay.classList.add("active");
         return proceed;
       },
+      () => cancelled,
     );
 
-    stopped = result.stopped;
+    stopped = result.stopped || cancelled;
     if (result.authStopped) {
       return;
     }
-    if (result.total === 0) {
+    if (cancelled) {
+      const failures = result.failures.map(({ name, message }) => `${name}: ${message}`).join(" | ");
+      completion = {
+        message: `העיבוד בוטל. הושלם עבור ${result.completed - result.failures.length} מתוך ${result.total} לקוחות.${failures ? ` ${failures}` : ""}`,
+      };
+    } else if (result.total === 0) {
       completion = { message: "לא נמצאו לקוחות לעיבוד." };
     } else if (result.failures.length) {
       const failures = result.failures.map(({ name, message }) => `${name}: ${message}`).join(" | ");
@@ -567,7 +590,12 @@ async function handleCustomerCommand(command: string): Promise<void> {
     console.error("Processing all customers failed:", error);
     completion = { message: error instanceof Error ? error.message : String(error), error: true };
   } finally {
-    if (selectionChanged && SignedIn && !stopped) {
+    if (cancel) {
+      cancel.removeEventListener("click", cancelProcessing);
+      cancel.disabled = false;
+      cancel.style.display = "none";
+    }
+    if (selectionChanged && SignedIn && (!stopped || cancelled)) {
       try {
         await updateSelectedCustomer(originalCustomer);
       } catch (error) {
@@ -728,6 +756,12 @@ function updateCustomerButtonLabel(): void {
 export function updateSignInUI(): void {
   // Check if user is signed in by checking if userEmailValue is not empty and not anonymous
   const isUserSignedIn = UserEmailValue && !isAnonymous();
+  const canManageApiKey = Boolean(isUserSignedIn) && (UserRole === "ROLE_API" || UserRole === "ROLE_ADMIN");
+
+  if (apiSection) apiSection.style.display = canManageApiKey ? "block" : "none";
+  if (apiSectionSeparator) apiSectionSeparator.style.display = canManageApiKey ? "block" : "none";
+  if (createApiKeyButton) createApiKeyButton.disabled = !canManageApiKey;
+  if (revokeApiKeyButton) revokeApiKeyButton.disabled = !canManageApiKey;
 
   accountOverlay.classList.remove("active");
   if (isUserSignedIn) {
@@ -738,19 +772,6 @@ export function updateSignInUI(): void {
     if (customerButton) {
       customerButton.style.display = "inline-block";
       updateCustomerButtonLabel();
-    }
-
-    // Enable/disable API section based on user role
-    if (UserRole === "ROLE_API") {
-      // Enable API section for ROLE_API
-      apiSection.style.opacity = "1";
-      if (createApiKeyButton) createApiKeyButton.disabled = false;
-      if (revokeApiKeyButton) revokeApiKeyButton.disabled = false;
-    } else {
-      // Disable API section for other roles (keep panel interactive for tooltips)
-      apiSection.style.opacity = "0.5";
-      if (createApiKeyButton) createApiKeyButton.disabled = true;
-      if (revokeApiKeyButton) revokeApiKeyButton.disabled = true;
     }
 
     // Enable account management button for signed in users
@@ -765,12 +786,6 @@ export function updateSignInUI(): void {
     if (customerButton) {
       customerButton.style.display = "none";
     }
-    // Disable API section for anonymous users
-    if (apiSection) {
-      apiSection.style.opacity = "0.5";
-      if (createApiKeyButton) createApiKeyButton.disabled = true;
-      if (revokeApiKeyButton) revokeApiKeyButton.disabled = true;
-    }
     // Disable account management button for anonymous users
     accountManagementButton.disabled = true;
   } else {
@@ -783,12 +798,6 @@ export function updateSignInUI(): void {
     // Hide customer button for logged out users
     if (customerButton) {
       customerButton.style.display = "none";
-    }
-    // Disable API section for logged out users
-    if (apiSection) {
-      apiSection.style.opacity = "0.5";
-      if (createApiKeyButton) createApiKeyButton.disabled = true;
-      if (revokeApiKeyButton) revokeApiKeyButton.disabled = true;
     }
     // Disable account management button for logged out users
     accountManagementButton.disabled = true;
