@@ -2,7 +2,7 @@ console.log("Service Worker: Starting up...");
 console.log("Service Worker: Self location:", self.location.href);
 console.log("Service Worker: User agent:", navigator.userAgent);
 
-const CACHE_NAME = "cgt-tax-return-v14";
+const CACHE_NAME = "cgt-tax-return-v15";
 const urlsToCache = [
   "/",
   "/css/index.css",
@@ -16,15 +16,15 @@ const urlsToCache = [
   "/js/constants.js",
   "/js/imageutils.js",
   "/js/authUI.js",
+  "/js/drivepicker.js",
+  "/js/storage_provider.js",
   "/sw.js",
   "/assets/taxesil/cgtLogo200.png",
-  "/splash.webp",
+  "/splash_modern.webp",
   "/slide1.webp",
   "/slide2.webp",
   "/slide3.webp",
   "/slide4.webp",
-  "/slide5.webp",
-  "/slide6.webp",
   "/tax_return.html",
   "/share-handler.html",
   "/help.html",
@@ -36,6 +36,8 @@ const urlsToCache = [
   "/verify.html",
   "/reset-password.html",
   "/development.html",
+  "/feature_comparison.html",
+  "/release_notes.html",
   "/about.markdown",
   "/manifest.json",
   "/browserconfig.xml",
