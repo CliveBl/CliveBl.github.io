@@ -564,12 +564,45 @@
         </div>
       </div>
 
+      <div class="endpoint">
+        <h3><span class="method post">POST</span> Calculate Tax from Forms</h3>
+        <div class="url">/api/v1/calculateTaxFromForms</div>
+        <div class="description">Calculate tax for a specific year using forms supplied in the request, rather than loading them from a customer data entry. No <code>customerDataEntryName</code> is required, and results are not saved to the account. This API call can take around 10 seconds to complete. It may not be available in the future.</div>
+
+        <div class="parameters">
+          <h4>Request Body:</h4>
+          <div class="json-example">{ "taxYear": 2024, "formAsJSON": [ { "fileName": "example.pdf", "type": "IsraelTax106", "taxYear": "2024", "fields": { "Salary_172_158": "1353.0" } } ] }</div>
+          <div class="parameter">
+            <span class="param-name">taxYear</span> <span class="param-type">(Integer)</span> <span class="param-required">*Required</span><br />
+            The tax year to calculate, for example <code>2024</code>.
+          </div>
+          <div class="parameter">
+            <span class="param-name">formAsJSON</span> <span class="param-type">(Array)</span> <span class="param-required">*Required</span><br />
+            An array of form objects. Any <code>fileId</code> on a form is ignored.
+            <a href="cgt_api_formjson.html" class="stnd-link">View examples of JSON form structure</a>
+          </div>
+        </div>
+
+        <div class="response">
+          <strong>Response:</strong> A JSON string containing tax calculation results: an array of objects with <code>spouse</code>, <code>registered</code>, <code>total</code> and <code>title</code> strings. Values may be blank. Returns <code>[]</code> if no results are available for the requested tax year.
+          <div class="json-example">
+            [ { "spouse": "5,233", "registered": "298,373", "total": "303,606", "title": "סה\"כ הכנסות" }, { "spouse": " ", "registered": " ", "total": " ", "title": "סה''כ ניכויים" }, { "spouse":
+            "5,233", "registered": "298,373", "total": "303,606", "title": "הכנסה חייבת" }, { "spouse": "523", "registered": "44,515", "total": "45,038", "title": "מס ברוטו" }, { "spouse": "-6,534 ",
+            "registered": "-6,534 ", "total": " ", "title": "זיכוי תושב " }, { "spouse": "-1,452 ", "registered": " ", "total": " ", "title": "זיכוי אישה " }, { "spouse": "-96 ", "registered": " ",
+            "total": " ", "title": "זיכוי 45.א " }, { "spouse": " ", "registered": "-105 ", "total": " ", "title": "זיכוי תרומה סעיף 46 " }, { "spouse": "-366 ", "registered": "-5,454 ", "total": " ",
+            "title": "זיכוי ספר " }, { "spouse": " ", "registered": "-4,331 ", "total": " ", "title": "זיכוי גיל 60 " }, { "spouse": "-8,448", "registered": "-16,424", "total": " ", "title": "סה''כ
+            זיכויים" }, { "spouse": " ", "registered": "28,091", "total": "28,091", "title": "מס מגיע" }, { "spouse": " ", "registered": " ", "total": "-38,127", "title": "ניכויים במקור" }, {
+            "spouse": " ", "registered": " ", "total": "-10,036", "title": "מס לאחר ניכוי במקור" } ]
+          </div>
+        </div>
+      </div>
+
       <h2>Error Handling</h2>
       <div class="note">
         <strong>Error Responses:</strong> All endpoints return appropriate HTTP status codes:
         <ul>
           <li><strong>200 OK:</strong> Successful operation</li>
-          <li><strong>400 Bad Request:</strong> Invalid request parameters</li>
+          <li><strong>400 Bad Request:</strong> A variety of errors specified in the response detail</li>
           <li><strong>401 Unauthorized:</strong> Authentication required</li>
           <li><strong>403 Forbidden:</strong> Insufficient permissions</li>
           <li><strong>500 Internal Server Error:</strong> Server error</li>
