@@ -191,24 +191,19 @@
         encoding standards.
       </div>
 
+      <p>For account, customer, and saved-file operations, see the <a class="stnd-link" href="cgt_api_advanced.html">Advanced API Documentation</a>.</p>
+
       <div class="toc">
         <h3>Table of Contents</h3>
         <ul>
-          <li><a class="stnd-link" href="#account-operations">Account Operations</a></li>
+          <li><a class="stnd-link" href="#configuration-operations">Configuration Data</a></li>
           <li><a class="stnd-link" href="#file-operations">File Operations</a></li>
-          <li><a class="stnd-link" href="#form-operations">Form Operations</a></li>
-          <li><a class="stnd-link" href="#customer-operations">Customer Operations</a></li>
           <li><a class="stnd-link" href="#tax-operations">Tax Operations</a></li>
         </ul>
       </div>
 
-      <h2 id="account-operations">Account Operations</h2>
-      <div class="endpoint">
-        <h3>Manage Gemini API key</h3>
-        <div class="url">POST /api/v1/setGeminiAPIKey<br>DELETE /api/v1/revokeGeminiAPIKey</div>
-        <div class="description">Requires a signed-in API developer or administrator browser session (JWT cookie); an <code>X-API-Key</code> alone cannot manage this setting. POST replaces the key with <code>{ "geminiAPIKey": "your-key" }</code> and returns <code>{ "configured": true }</code>. DELETE removes it and returns <code>{ "configured": false }</code>. Keys must contain 1–256 printable, non-space characters. No endpoint exposes or reports the saved key.</div>
-        <div class="description">If an API developer needs AI document identification and no personal key is configured, the document returns a form error explaining that a personal Gemini API key is required. Standard document parsing does not require a Gemini key.</div>
-      </div>
+      <h2 id="configuration-operations">Configuration Data</h2>
+
       <div class="endpoint">
         <h3><span class="method get">GET</span> Get Basic Info</h3>
         <div class="url">/api/v1/getBasicInfo</div>
@@ -222,9 +217,8 @@
             <li><code>userEmail</code> (string): the authenticated account's email; anonymous browser sessions use <code>AnonymousEmail</code>.</li>
             <li><code>userRole</code> (string): the account role, such as <code>ROLE_USER</code>, <code>ROLE_API</code>, <code>ROLE_PRO</code> or <code>ROLE_ADMIN</code>.</li>
             <li><code>dbVer</code> (integer): the current database/data format version.</li>
-            <li><code>googlePicker</code> (object, optional): returned only when the account role is nonblank and is neither <code>ROLE_USER</code> nor <code>ROLE_API</code>, and all three Google Picker settings are configured. It contains <code>clientId</code> (OAuth client ID), <code>appId</code> (Google Cloud project number) and <code>apiKey</code> (browser API key), all strings. Otherwise the field is omitted.</li>
           </ul>
-          <div class="json-example">{ "productVersion": "Beta Version 2025_1.58", "userEmail": "johnsmith@gmail.com", "userRole": "ROLE_PRO", "dbVer": 8, "googlePicker": { "clientId": "example-client-id", "appId": "1234567890", "apiKey": "example-browser-api-key" } }</div>
+          <div class="json-example">{ "productVersion": "Beta Version 2025_1.58", "userEmail": "johnsmith@gmail.com", "userRole": "ROLE_PRO", "dbVer": 8 }</div>
           <p>Responses use <code>Cache-Control: no-store</code>. The version and database version shown above are examples and may change.</p>
         </div>
       </div>
@@ -240,56 +234,7 @@
         </div>
       </div>
 
-      <h2 id="file-operations">File Operations</h2>
-
-      <div class="endpoint">
-        <h3><span class="method post">POST</span> Upload File</h3>
-        <div class="url">/api/v1/uploadFileV2</div>
-        <div class="description">Upload a file to the customer's account. Supports multipart/form-data with file and metadata.</div>
-
-        <div class="parameters">
-          <h4>Parameters:</h4>
-          <div class="parameter">
-            <span class="param-name">file</span> <span class="param-type">(MultipartFile)</span> <span class="param-required">*Required</span><br />
-            The file to upload
-          </div>
-          <div class="parameter">
-            <span class="param-name">metadata</span> <span class="param-type">(UploadFileDto)</span> <span class="param-required">*Required</span><br />
-            JSON metadata containing:
-            <div class="json-example">
-              { "customerDataEntryName": "string (0-100 chars)", "password": "string (0-100 chars)", "replacedFileId": "string (0-32 chars)", "imageHash": "string (0-32 chars)", "storageProviderID": "optional string (1-512 chars)", "storageProviderAdditionalInfo": "optional string (1-512 chars; requires storageProviderID)" }
-            </div>
-            <code>storageProviderID</code> is a provider-prefixed file ID (for example, <code>GD_1234567890</code> for Google Drive). The optional <code>storageProviderAdditionalInfo</code> is interpreted by that provider; Google Drive uses it for the resource key.
-          </div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> A JSON string with all the data of all forms, including any optional storage provider reference<br />
-          <a href="cgt_api_formjson.html" class="stnd-link">View examples of JSON structure</a>
-        </div>
-
-        <div class="note"><strong>Note:</strong> This endpoint is used for uploading documents like tax forms, receipts, and other financial documents.</div>
-      </div>
-
-      <div class="endpoint">
-        <h3><span class="method get">GET</span> Get Files Info</h3>
-        <div class="url">/api/v1/getFilesInfo</div>
-        <div class="description">Get information about files associated with a specific customer data entry.</div>
-
-        <div class="parameters">
-          <h4>Query Parameters:</h4>
-          <div class="parameter">
-            <span class="param-name">customerDataEntryName</span> <span class="param-type">(String)</span> <span class="param-required">*Required</span><br />
-            Name of the customer data entry (0-100 characters)
-          </div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> JSON string containing file information, including any saved <code>storageProviderID</code> and <code>storageProviderAdditionalInfo</code><br />
-          <a href="cgt_api_formjson.html" class="stnd-link">View examples of JSON structure</a>
-        </div>
-      </div>
-
+      <h2 id="file-operations">Form Operations</h2>
       <div class="endpoint">
         <h3><span class="method post">POST</span> Parse File</h3>
         <div class="url">/api/v1/parseFile</div>
@@ -313,162 +258,7 @@
         </div>
       </div>
 
-      <div class="endpoint">
-        <h3><span class="method delete">DELETE</span> Delete Form</h3>
-        <div class="url">/api/v1/deleteForm</div>
-        <div class="description">Delete a specific form from the customer's account.</div>
-
-        <div class="parameters">
-          <h4>Query Parameters:</h4>
-          <div class="parameter">
-            <span class="param-name">fileId</span> <span class="param-type">(String)</span> <span class="param-required">*Required</span><br />
-            ID of the file to delete (0-100 characters)
-          </div>
-          <div class="parameter">
-            <span class="param-name">customerDataEntryName</span> <span class="param-type">(String)</span> <span class="param-required">*Required</span><br />
-            Name of the customer data entry (0-100 characters)
-          </div>
-        </div>
-
-        <div class="response"><strong>Response:</strong> "Form deleted successfully"</div>
-      </div>
-
-      <div class="endpoint">
-        <h3><span class="method delete">DELETE</span> Delete All Forms</h3>
-        <div class="url">/api/v1/deleteAllForms</div>
-        <div class="description">Delete all forms from a specific customer data entry.</div>
-
-        <div class="parameters">
-          <h4>Query Parameters:</h4>
-          <div class="parameter">
-            <span class="param-name">customerDataEntryName</span> <span class="param-type">(String)</span> <span class="param-required">*Required</span><br />
-            Name of the customer data entry (0-100 characters)
-          </div>
-        </div>
-
-        <div class="response"><strong>Response:</strong> "All forms deleted successfully"</div>
-      </div>
-
-      <h2 id="form-operations">Form Operations</h2>
-
-      <div class="endpoint">
-        <h3><span class="method post">POST</span> Create Form</h3>
-        <div class="url">/api/v1/createForm</div>
-        <div class="description">Create a new empty form for the given customer.</div>
-
-        <div class="parameters">
-          <h4>Request Body:</h4>
-          <div class="json-example">{ "customerDataEntryName": "string (0-100 chars)", "formType": "string", "identificationNumber": "string" }</div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> The updated list of forms as a JSON string<br />
-          <a href="cgt_api_formjson.html" class="stnd-link">View examples of JSON structure</a>
-        </div>
-      </div>
-
-      <div class="endpoint">
-        <h3><span class="method post">POST</span> Update Form</h3>
-        <div class="url">/api/v1/updateForm</div>
-        <div class="description">
-          Update the form of a customer data entry or create a new one. A form is created if fileId in the form data is empty/null or missing. The formAsJSON is a JSON string of the form.
-        </div>
-
-        <div class="parameters">
-          <h4>Request Body:</h4>
-          <div class="json-example">{ "customerDataEntryName": "string (0-100 chars)", "formAsJSON": { // JSON object representing the form data } }</div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> The updated list of forms as a JSON string<br />
-          <a href="cgt_api_formjson.html" class="stnd-link">View examples of JSON structure</a>
-        </div>
-      </div>
-
-      <h2 id="customer-operations">Customer Operations</h2>
-
-      <div class="endpoint">
-        <h3><span class="method get">GET</span> Get Customer Data Entry Names</h3>
-        <div class="url">/api/v1/getCustomerDataEntryNames</div>
-        <div class="description">Get all customer data entry names for the current user.</div>
-
-        <div class="response">
-          <strong>Response:</strong> A JSON string of all customer data entry names
-          <div class="json-example">[ { "name": "שמוליק כהן", "modified": { "$date": "2025-09-05T17:20:36.208Z" }, "dbver": 8 } ]</div>
-        </div>
-      </div>
-
-      <div class="endpoint">
-        <h3><span class="method post">POST</span> Change Customer Data Entry Name</h3>
-        <div class="url">/api/v1/changeCustomerDataEntryName</div>
-        <div class="description">Change the name of a customer data entry or create a new one if fromCustomerDataEntryName is empty.</div>
-
-        <div class="parameters">
-          <h4>Request Body:</h4>
-          <div class="json-example">{ "fromCustomerDataEntryName": "string (0-100 chars)", "toCustomerDataEntryName": "string (1-100 chars)" }</div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> A JSON string of all customer data entry names
-          <div class="json-example">[ { "name": "שמוליק כהן", "modified": { "$date": "2025-09-05T17:20:36.208Z" }, "dbver": 8 } ]</div>
-        </div>
-      </div>
-
-      <div class="endpoint">
-        <h3><span class="method post">POST</span> Duplicate Customer Data Entry</h3>
-        <div class="url">/api/v1/duplicateCustomerDataEntry</div>
-        <div class="description">Duplicate an existing customer data entry with a new name.</div>
-
-        <div class="parameters">
-          <h4>Request Body:</h4>
-          <div class="json-example">{ "fromCustomerDataEntryName": "string (1-100 chars)", "toCustomerDataEntryName": "string (1-100 chars)" }</div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> A JSON string of all customer data entry names
-          <div class="json-example">[ { "name": "שמוליק כהן", "modified": { "$date": "2025-09-05T17:20:36.208Z" }, "dbver": 8 } ]</div>
-        </div>
-      </div>
-
-      <div class="endpoint">
-        <h3><span class="method delete">DELETE</span> Delete Customer</h3>
-        <div class="url">/api/v1/deleteCustomer</div>
-        <div class="description">Delete a customer data entry and all associated forms.</div>
-
-        <div class="parameters">
-          <h4>Query Parameters:</h4>
-          <div class="parameter">
-            <span class="param-name">customerDataEntryName</span> <span class="param-type">(String)</span> <span class="param-required">*Required</span><br />
-            Name of the customer data entry to delete (0-100 characters)
-          </div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> A JSON string listing all the customer data entry names
-          <div class="json-example">[ { "name": "שמוליק כהן", "modified": { "$date": "2025-09-05T17:20:36.208Z" }, "dbver": 8 } ]</div>
-        </div>
-      </div>
-
       <h2 id="tax-operations">Tax Operations</h2>
-
-      <div class="endpoint">
-        <h3><span class="method post">POST</span> Process Files</h3>
-        <div class="url">/api/v1/processFiles</div>
-        <div class="description">Process uploaded files for tax calculation.</div>
-
-        <div class="parameters">
-          <h4>Request Body:</h4>
-          <div class="json-example">{ "customerDataEntryName": "string (0-100 chars)" }</div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> A JSON string containing all messages generated during processing
-          <div class="json-example">
-            { "processingWarnings": [ "^LossesTransferred הפסדים של 3790 לשנה 2023 יכולים להיות מועברים לשנה הבאה. חשוב להגיש את טופס 1344.\n\n" ], "processingInformation": [ "^TotalChildren סך כל
-            הילדים לפי תעודת זהות שמואל קלייב לשנת מס 2023: 0. נא לבדוק.\n\n", "^TotalChildren סך כל הילדים לפי תעודת זהות שמואל קלייב לשנת מס 2024: 0. נא לבדוק.\n\n" ] }
-          </div>
-        </div>
-      </div>
 
       <div class="endpoint">
         <h3><span class="method post">POST</span> Process forms</h3>
@@ -493,74 +283,6 @@
           <strong>Response:</strong> A JSON string containing messages generated during processing and a <code>fileMap</code> object mapping generated file names to Base64-encoded file contents. Decode each value to obtain the file bytes. The map is empty if no files are generated.
           <div class="json-example">{ "processingWarnings": [], "processingInformation": [], "fileMap": { "1301_2024.dat": "BASE64_ENCODED_FILE_CONTENTS" } }</div>
           <p><code>processingWarnings</code> and <code>processingInformation</code> are arrays of strings; <code>fatalProcessingError</code> (string) is included only when a fatal processing error occurs.</p>
-        </div>
-      </div>
-
-      <div class="endpoint">
-        <h3><span class="method get">GET</span> Get Results Info</h3>
-        <div class="url">/api/v1/getResultsInfo</div>
-        <div class="description">Get information about processing results for a customer data entry.</div>
-
-        <div class="parameters">
-          <h4>Query Parameters:</h4>
-          <div class="parameter">
-            <span class="param-name">customerDataEntryName</span> <span class="param-type">(String)</span> <span class="param-required">*Required</span><br />
-            Name of the customer data entry (0-100 characters)
-          </div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> JSON string containing results information
-          <div class="json-example">
-            [ { "file": { "fileName": "1301_2024.dat", "fileId": "68bd3510788a34ac0ed1ef51" } }, { "file": { "fileName": "1322_2024_filled.pdf", "fileId": "68bd3510788a34ac0ed1ef53" } }, { "file": {
-            "fileName": "1344_2024_filled.pdf", "fileId": "68bd3510788a34ac0ed1ef55" } }, { "file": { "fileName": "TaxAnalysis_2024.xlsx", "fileId": "68bd3510788a34ac0ed1ef57" } }, { "messages": {
-            "processingWarnings": [ "^LossesTransferred הפסדים של 3790 לשנה 2023 יכולים להיות מועברים לשנה הבאה. חשוב להגיש את טופס 1344.\n\n" ], "processingInformation": [ "^TotalChildren סך כל
-            הילדים לפי תעודת זהות שמואל קלייב לשנת מס 2023: 0. נא לבדוק.\n\n", "^TotalChildren סך כל הילדים לפי תעודת זהות שמואל קלייב לשנת מס 2024: 0. נא לבדוק.\n\n" ] } } ]
-          </div>
-        </div>
-      </div>
-
-      <div class="endpoint">
-        <h3><span class="method get">GET</span> Download Results File</h3>
-        <div class="url">/api/v1/downloadResultsFile</div>
-        <div class="description">Download a results file for a specific customer data entry. The list of files available to down load can be obtained from getResultsInfo.</div>
-
-        <div class="parameters">
-          <h4>Query Parameters:</h4>
-          <div class="parameter">
-            <span class="param-name">fileName</span> <span class="param-type">(String)</span> <span class="param-required">*Required</span><br />
-            Name of the file to download (0-100 characters)
-          </div>
-          <div class="parameter">
-            <span class="param-name">customerDataEntryName</span> <span class="param-type">(String)</span> <span class="param-required">*Required</span><br />
-            Name of the customer data entry (0-100 characters)
-          </div>
-        </div>
-
-        <div class="response"><strong>Response:</strong> The specified results file of the given customer</div>
-      </div>
-
-      <div class="endpoint">
-        <h3><span class="method post">POST</span> Calculate Tax</h3>
-        <div class="url">/api/v1/calculateTax</div>
-        <div class="description">Calculate tax for a specific tax year and customer data entry. This API call can take around 10 seconds to complete. It may not be available in the future.</div>
-
-        <div class="parameters">
-          <h4>Request Body:</h4>
-          <div class="json-example">{ "customerDataEntryName": "string (0-100 chars)", "taxYear": 2024 }</div>
-        </div>
-
-        <div class="response">
-          <strong>Response:</strong> JSON string containing tax calculation results
-          <div class="json-example">
-            [ { "spouse": "5,233", "registered": "298,373", "total": "303,606", "title": "סה\"כ הכנסות" }, { "spouse": " ", "registered": " ", "total": " ", "title": "סה''כ ניכויים" }, { "spouse":
-            "5,233", "registered": "298,373", "total": "303,606", "title": "הכנסה חייבת" }, { "spouse": "523", "registered": "44,515", "total": "45,038", "title": "מס ברוטו" }, { "spouse": "-6,534 ",
-            "registered": "-6,534 ", "total": " ", "title": "זיכוי תושב " }, { "spouse": "-1,452 ", "registered": " ", "total": " ", "title": "זיכוי אישה " }, { "spouse": "-96 ", "registered": " ",
-            "total": " ", "title": "זיכוי 45.א " }, { "spouse": " ", "registered": "-105 ", "total": " ", "title": "זיכוי תרומה סעיף 46 " }, { "spouse": "-366 ", "registered": "-5,454 ", "total": " ",
-            "title": "זיכוי ספר " }, { "spouse": " ", "registered": "-4,331 ", "total": " ", "title": "זיכוי גיל 60 " }, { "spouse": "-8,448", "registered": "-16,424", "total": " ", "title": "סה''כ
-            זיכויים" }, { "spouse": " ", "registered": "28,091", "total": "28,091", "title": "מס מגיע" }, { "spouse": " ", "registered": " ", "total": "-38,127", "title": "ניכויים במקור" }, {
-            "spouse": " ", "registered": " ", "total": "-10,036", "title": "מס לאחר ניכוי במקור" } ]
-          </div>
         </div>
       </div>
 

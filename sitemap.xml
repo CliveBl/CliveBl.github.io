@@ -54,7 +54,12 @@
 </url>
 <url>
   <loc>https://www.taxesil.top/cgt_api.html</loc>
-  <lastmod>2026-12-28T10:09:40+00:00</lastmod>
+  <lastmod>2026-12-31T15:09:00+00:00</lastmod>
+  <priority>0.64</priority>
+</url>
+<url>
+  <loc>https://www.taxesil.top/cgt_api_advanced.html</loc>
+  <lastmod>2026-12-31T15:09:00+00:00</lastmod>
   <priority>0.64</priority>
 </url>
 <url>
