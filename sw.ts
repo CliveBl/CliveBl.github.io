@@ -2,7 +2,7 @@ console.log("Service Worker: Starting up...");
 console.log("Service Worker: Self location:", self.location.href);
 console.log("Service Worker: User agent:", navigator.userAgent);
 
-const CACHE_NAME = "cgt-tax-return-v15";
+const CACHE_NAME = "cgt-tax-return-v16";
 const urlsToCache = [
   "/",
   "/css/index.css",
@@ -41,6 +41,8 @@ const urlsToCache = [
   "/about.markdown",
   "/manifest.json",
   "/browserconfig.xml",
+  "/cgt_api.html",
+  "/cgt_api_advanced.html",
 ];
 
 // Install event - cache resources
