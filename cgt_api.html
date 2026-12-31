@@ -471,6 +471,32 @@
       </div>
 
       <div class="endpoint">
+        <h3><span class="method post">POST</span> Process forms</h3>
+        <div class="url">/api/v1/processForms</div>
+        <div class="description">Process forms supplied in the request for tax calculation. The database is not accessed: forms are not loaded from the account, and generated results are returned directly rather than saved to the account. Use <code>processFiles</code> to process forms already stored for a customer.</div>
+
+        <div class="parameters">
+          <h4>Request Body:</h4>
+          <div class="json-example">{ "customerDataEntryName": "string (0-100 chars)", "formAsJSON": [ { "fileName": "example.pdf", "type": "IsraelTax106", "taxYear": "2023", "fields": { "Salary_172_158": "1353.0" } } ] }</div>
+          <div class="parameter">
+            <span class="param-name">customerDataEntryName</span> <span class="param-type">(String)</span><br />
+            The name of the customer data entry (0-100 characters, if supplied). It is not used to look up or save data.
+          </div>
+          <div class="parameter">
+            <span class="param-name">formAsJSON</span> <span class="param-type">(Array)</span> <span class="param-required">*Required</span><br />
+            An array of form objects (maximum 1,000). The API rejects a non-array value or more than 1,000 forms. Any <code>fileId</code> on a form is ignored.
+            <a href="cgt_api_formjson.html" class="stnd-link">View examples of JSON form structure</a>
+          </div>
+        </div>
+
+        <div class="response">
+          <strong>Response:</strong> A JSON string containing messages generated during processing and a <code>fileMap</code> object mapping generated file names to Base64-encoded file contents. Decode each value to obtain the file bytes. The map is empty if no files are generated.
+          <div class="json-example">{ "processingWarnings": [], "processingInformation": [], "fileMap": { "1301_2024.dat": "BASE64_ENCODED_FILE_CONTENTS" } }</div>
+          <p><code>processingWarnings</code> and <code>processingInformation</code> are arrays of strings; <code>fatalProcessingError</code> (string) is included only when a fatal processing error occurs.</p>
+        </div>
+      </div>
+
+      <div class="endpoint">
         <h3><span class="method get">GET</span> Get Results Info</h3>
         <div class="url">/api/v1/getResultsInfo</div>
         <div class="description">Get information about processing results for a customer data entry.</div>
