@@ -80,6 +80,11 @@ self.addEventListener("fetch", (event: any) => {
   console.log(`Service Worker: Request referrer: ${event.request.referrer}`);
   console.log(`Service Worker: Current scope: ${self.location.href}`);
 
+  // Leave cross-origin requests (including fonts and APIs) to the browser.
+  if (new URL(event.request.url).origin !== self.location.origin) {
+    return;
+  }
+
   // Handle POST requests for share functionality
   if (
     event.request.method === "POST" &&
@@ -210,12 +215,24 @@ self.addEventListener("fetch", (event: any) => {
           );
           return fetch(event.request);
         })
-        .catch((error: Error) => {
+        .catch(async (error: Error) => {
           console.error("Service Worker: Fetch failed:", error);
-          // Return a fallback response for navigation requests
+          // respondWith() must always receive a Response, even when offline.
           if (event.request.mode === "navigate") {
-            return caches.match("/");
+            // Fall back to the cached home page, or report that it is unavailable.
+            try {
+              const fallback = await caches.match("/");
+              if (fallback) return fallback;
+            } catch (cacheError) {
+              console.error("Service Worker: Offline fallback failed:", cacheError);
+            }
+            return new Response("The page is unavailable offline.", {
+              status: 503,
+              headers: { "Content-Type": "text/plain; charset=utf-8" },
+            });
           }
+          // Preserve the network failure for non-navigation requests.
+          return Response.error();
         })
     );
   }

@@ -1,5 +1,6 @@
 /* Add these color variables at the top of the style section */
 :root {
+  direction: ltr;
   --bg-color: #d0d0bd;
   --selected-bg: #ddd6b1;
   --text-color: #371b0e;
@@ -54,6 +55,10 @@
   --text-muted-color: var(--message-text);
   --critical-emphasis-color: #e74c3c; /* Red for critical emphasis */
   
+}
+
+:root[dir="rtl"] {
+  direction: rtl;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -128,7 +133,6 @@ body {
 
   margin: 0;
   padding: 0px;
-  direction: rtl;
   text-align: right;
   background-color: var(--bg-color);
   color: var(--text-color);
@@ -196,6 +200,11 @@ ul {
 .container {
   max-width: 100%; /* Prevent content from exceeding the screen width */
   margin: 0 auto;
+}
+
+/* Leave room for the fixed authentication header on API documentation pages. */
+body.api-documentation {
+  padding-top: 80px;
 }
 
 .main-container {
@@ -1308,6 +1317,16 @@ button:disabled,
   background-color: var(--button-gray);
 }
 
+.auth-container,
+.login-overlay,
+.customer-overlay,
+.account-overlay,
+.loading-overlay,
+.cookie-consent,
+.modal {
+  direction: rtl;
+}
+
 .auth-container {
   position: fixed;
   top: 0;
@@ -1355,6 +1374,10 @@ button:disabled,
 
 /* Responsive design for mobile */
 @media (max-width: 768px) {
+  body.api-documentation {
+    padding-top: 120px;
+  }
+
   .auth-container {
     flex-direction: column;
     gap: 10px;

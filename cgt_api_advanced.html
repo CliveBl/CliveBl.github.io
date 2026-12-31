@@ -2,7 +2,7 @@
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,7 +10,6 @@
     <meta name="description" content="Advanced API Documentation for CGT" />
     <link rel="canonical" href="https://www.taxesil.top/cgt_api_advanced.html" />
     <link rel="icon" type="image/x-icon" href="tax-day2.ico" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/earlyaccess/opensanshebrew.css" />
     <link rel="stylesheet" href="css/index.css" />
     <style>
       /* API Documentation specific styles */
@@ -28,11 +27,6 @@
         border-radius: 8px;
         box-shadow: 0 2px 10px var(--modal-shadow);
         border: 1px solid var(--border-color);
-      }
-      h1 {
-        color: var(--tax-blue);
-        border-bottom: 3px solid var(--button-color);
-        padding-bottom: 10px;
       }
       h2 {
         color: var(--tax-blue);
@@ -175,7 +169,7 @@
       }
     </style>
   </head>
-  <body>
+  <body class="api-documentation">
     {% include auth-header.html %}
     <div class="container">
       <h1>CGT Advanced API Documentation</h1>
