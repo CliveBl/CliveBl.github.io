@@ -3308,6 +3308,16 @@ textarea.field-text-input {
   color: var(--button-text);
 }
 
+.gemini-key-section {
+  margin-top: 18px;
+}
+
+.gemini-key-input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 10px;
+}
+
 .delete-account-button {
   color: var(--button-text);
 }

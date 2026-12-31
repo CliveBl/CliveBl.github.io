@@ -111,6 +111,16 @@
           <button class="create-api-key-button" id="createApiKeyButton">צור מפתח API חדש</button>
           <button class="revoke-api-key-button" id="revokeApiKeyButton">בטל מפתח API</button>
         </div>
+        <div class="gemini-key-section">
+          <label for="geminiAPIKeyInput">מפתח Gemini API אישי</label>
+          <p id="geminiAPIKeyHelp">למשתמשי API נדרש מפתח אישי לזיהוי מסמכים באמצעות AI. המפתח נשמר מוצפן ולא ניתן להציג אותו לאחר השמירה. ללא מפתח אישי, זיהוי מסמכים באמצעות AI אינו זמין למשתמשי API.</p>
+          <input type="text" id="geminiAPIKeyInput" class="gemini-key-input" maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="geminiAPIKeyHelp geminiAPIKeyStatus" />
+          <p id="geminiAPIKeyStatus" aria-live="polite"></p>
+          <div class="api-key-buttons">
+            <button type="button" class="create-api-key-button" id="saveGeminiAPIKeyButton" disabled>שמור מפתח Gemini</button>
+            <button type="button" class="revoke-api-key-button" id="revokeGeminiAPIKeyButton" disabled>הסר מפתח Gemini</button>
+          </div>
+        </div>
       </div>
       
       <div class="section-separator" id="apiSectionSeparator" style="display: none"></div>

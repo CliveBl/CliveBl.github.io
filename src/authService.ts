@@ -6,7 +6,7 @@ import { cookieUtils } from "./cookieUtils.js";
 export let UserEmailValue = "";
 export let UserRole = "";
 export let SignedIn = false;
-export const UIVersion = "1.95";
+export const UIVersion = "1.96";
 export let ServerVersion = "";
 
 export const WarningPopupMessage =
@@ -976,5 +976,27 @@ export async function revokeAPIKey(): Promise<void> {
   } catch (error) {
     console.error("Failed to revoke API key:", error);
     throw error;
+  }
+}
+
+export async function setGeminiAPIKey(geminiAPIKey: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/setGeminiAPIKey`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ geminiAPIKey }),
+  });
+  if (!response.ok) {
+    throw new Error((await response.json()).detail || "לא ניתן לשמור את מפתח Gemini");
+  }
+}
+
+export async function revokeGeminiAPIKey(): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/revokeGeminiAPIKey`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!response.ok) {
+    throw new Error((await response.json()).detail || "לא ניתן להסיר את מפתח Gemini");
   }
 }

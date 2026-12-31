@@ -29,6 +29,8 @@ import {
   customerListCacheLength,
   createAPIKey,
   revokeAPIKey,
+  setGeminiAPIKey,
+  revokeGeminiAPIKey,
   isAnonymous,
   notifyCustomerDocumentsProcessed,
   processAllCustomers,
@@ -67,6 +69,10 @@ const resetEmailDisplay = document.getElementById("resetEmailDisplay") as HTMLSp
 const sendResetButton = document.getElementById("sendResetButton") as HTMLButtonElement;
 const createApiKeyButton = document.getElementById("createApiKeyButton") as HTMLButtonElement;
 const revokeApiKeyButton = document.getElementById("revokeApiKeyButton") as HTMLButtonElement;
+const geminiAPIKeyInput = document.getElementById("geminiAPIKeyInput") as HTMLInputElement;
+const geminiAPIKeyStatus = document.getElementById("geminiAPIKeyStatus") as HTMLParagraphElement;
+const saveGeminiAPIKeyButton = document.getElementById("saveGeminiAPIKeyButton") as HTMLButtonElement;
+const revokeGeminiAPIKeyButton = document.getElementById("revokeGeminiAPIKeyButton") as HTMLButtonElement;
 const apiSection = document.getElementById("apiSection") as HTMLDivElement;
 const apiSectionSeparator = document.getElementById("apiSectionSeparator") as HTMLDivElement;
 const apiKeyDisplayModal = document.getElementById("apiKeyDisplayModal") as HTMLDivElement;
@@ -78,6 +84,8 @@ const customerButtonTitle = customerButton?.title;
 const customerCommandPrefix = "cmd:";
 const customerCommands = new Set(["cmd:processAll", "cmd:processAllNoStop"]);
 let processingAllCustomers = false;
+let geminiKeyBusy = false;
+let geminiKeyRequest = 0;
 
 // Initialize customer data
 initializeCustomerData();
@@ -223,8 +231,20 @@ function setupEventListeners(): void {
         } else {
           userRoleLink.textContent += "לא ידוע";
         }
+        if (geminiAPIKeyInput) geminiAPIKeyInput.value = "";
+        if (geminiAPIKeyStatus) geminiAPIKeyStatus.textContent = "";
       }
     });
+  }
+
+  if (geminiAPIKeyInput) {
+    geminiAPIKeyInput.addEventListener("input", updateGeminiKeyControls);
+  }
+  if (saveGeminiAPIKeyButton) {
+    saveGeminiAPIKeyButton.addEventListener("click", saveGeminiKey);
+  }
+  if (revokeGeminiAPIKeyButton) {
+    revokeGeminiAPIKeyButton.addEventListener("click", removeGeminiKey);
   }
 
   if (closeAccountModal && accountOverlay) {
@@ -659,6 +679,63 @@ async function handlePasswordReset(): Promise<void> {
 }
 
 // API key functions
+function updateGeminiKeyControls(): void {
+  if (saveGeminiAPIKeyButton) saveGeminiAPIKeyButton.disabled = geminiKeyBusy || !geminiAPIKeyInput?.value.trim();
+  if (revokeGeminiAPIKeyButton) revokeGeminiAPIKeyButton.disabled = geminiKeyBusy;
+  if (geminiAPIKeyInput) geminiAPIKeyInput.disabled = geminiKeyBusy;
+}
+
+function setGeminiKeyStatus(configured: boolean): void {
+  if (geminiAPIKeyStatus) geminiAPIKeyStatus.textContent = configured ? "מפתח Gemini נשמר בהצלחה." : "מפתח Gemini הוסר. זיהוי מסמכים באמצעות AI אינו זמין למשתמשי API.";
+  updateGeminiKeyControls();
+}
+
+async function saveGeminiKey(): Promise<void> {
+  const key = geminiAPIKeyInput?.value.trim();
+  if (!key || geminiKeyBusy) return;
+  const request = ++geminiKeyRequest;
+  geminiKeyBusy = true;
+  updateGeminiKeyControls();
+  try {
+    await setGeminiAPIKey(key);
+    if (request === geminiKeyRequest) {
+      geminiAPIKeyInput.value = "";
+      setGeminiKeyStatus(true);
+      showInfoModal("מפתח Gemini נשמר בהצלחה.");
+    }
+  } catch (error) {
+    if (request === geminiKeyRequest) showErrorModal(error instanceof Error ? error.message : String(error));
+  } finally {
+    if (request === geminiKeyRequest) {
+      geminiKeyBusy = false;
+      updateGeminiKeyControls();
+    }
+  }
+}
+
+async function removeGeminiKey(): Promise<void> {
+  if (geminiKeyBusy) return;
+  if (!await showWarningModal("האם להסיר את מפתח Gemini האישי? ללא מפתח אישי, זיהוי מסמכים באמצעות AI לא יהיה זמין למשתמשי API.")) return;
+  const request = ++geminiKeyRequest;
+  geminiKeyBusy = true;
+  updateGeminiKeyControls();
+  try {
+    await revokeGeminiAPIKey();
+    if (request === geminiKeyRequest) {
+      if (geminiAPIKeyInput) geminiAPIKeyInput.value = "";
+      setGeminiKeyStatus(false);
+      showInfoModal("מפתח Gemini הוסר.");
+    }
+  } catch (error) {
+    if (request === geminiKeyRequest) showErrorModal(error instanceof Error ? error.message : String(error));
+  } finally {
+    if (request === geminiKeyRequest) {
+      geminiKeyBusy = false;
+      updateGeminiKeyControls();
+    }
+  }
+}
+
 async function handleCreateApiKey(): Promise<void> {
   try {
     // Call the service function to create a new API key
@@ -762,6 +839,16 @@ export function updateSignInUI(): void {
   if (apiSectionSeparator) apiSectionSeparator.style.display = canManageApiKey ? "block" : "none";
   if (createApiKeyButton) createApiKeyButton.disabled = !canManageApiKey;
   if (revokeApiKeyButton) revokeApiKeyButton.disabled = !canManageApiKey;
+  if (revokeGeminiAPIKeyButton) revokeGeminiAPIKeyButton.disabled = !canManageApiKey || geminiKeyBusy;
+  if (canManageApiKey) updateGeminiKeyControls();
+  if (!canManageApiKey) {
+    geminiKeyRequest++;
+    geminiKeyBusy = false;
+    if (geminiAPIKeyInput) geminiAPIKeyInput.value = "";
+    if (geminiAPIKeyStatus) geminiAPIKeyStatus.textContent = "";
+    updateGeminiKeyControls();
+    if (revokeGeminiAPIKeyButton) revokeGeminiAPIKeyButton.disabled = true;
+  }
 
   accountOverlay.classList.remove("active");
   if (isUserSignedIn) {
