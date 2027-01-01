@@ -58,7 +58,12 @@ async function handleEvent(event) {
   // }
 
   // Set cache control based on file type
-  if (url.pathname.endsWith('.html')) {
+  if (url.pathname === '/sw.js') {
+    // The service worker script must revalidate rather than use the general JS cache.
+    options.cacheControl = {
+      bypassCache: true,
+    }
+  } else if (url.pathname.endsWith('.html')) {
     // HTML files: 4 hours (dynamic content)
     options.cacheControl = {
       browserTTL: 4 * 60 * 60, // 4 hours in seconds
@@ -85,7 +90,17 @@ async function handleEvent(event) {
         bypassCache: true,
       }
     }
-    return await getAssetFromKV(event, options)
+    const response = await getAssetFromKV(event, options)
+    if (url.pathname === '/sw.js') {
+      const headers = new Headers(response.headers)
+      headers.set('Cache-Control', 'no-cache')
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      })
+    }
+    return response
   } catch (e) {
     // if an error is thrown try to serve the asset at the root path
     if (!DEBUG) {
